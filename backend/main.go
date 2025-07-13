@@ -37,5 +37,5 @@ func main() {
 	routes.RegisterUserRoutes(router)
 	routes.RegisterAnalyticsRoutes(router)
 
-	router.Run("0.0.0.0:8080")
+	router.Run()
 }
