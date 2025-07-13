@@ -1,0 +1,41 @@
+package main
+
+import (
+	"log"
+	"os"
+
+	"github.com/bedsonchilukuri/ncdeca/database"
+	"github.com/bedsonchilukuri/ncdeca/routes"
+	"github.com/gin-contrib/cors"
+	"github.com/gin-gonic/gin"
+	"github.com/joho/godotenv"
+)
+
+const version = "0.1.0"
+
+func main() {
+	log.Printf("Starting NC DECA backend on version: %s", version)
+
+	if godotenv.Load(".env") != nil && os.Getenv("PROD") != "true" {
+		log.Fatal("Error loading .env file")
+	}
+
+	db := database.MustConnect()
+	defer db.Close()
+
+	router := gin.Default()
+	router.SetTrustedProxies(nil)
+
+	// cors configuration
+	config := cors.DefaultConfig()
+	// we only need to allow another origin if we do a web dashboard on a seperate domain
+	config.AllowOrigins = nil //[]string{"https://ncdeca-api.bedson.tech"}
+	// config.AllowCredentials = true
+	router.Use(cors.New(config))
+
+	// Register routes
+	routes.RegisterUserRoutes(router)
+	routes.RegisterAnalyticsRoutes(router)
+
+	router.Run("0.0.0.0:8080")
+}
