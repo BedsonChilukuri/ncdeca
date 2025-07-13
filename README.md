@@ -5,5 +5,5 @@ This is the **monorepo** for the NC DECA App. This means the app, backend, and a
 ## Backend
 
 Documentation:
-- [Backend Routes](backend/ROUTES.md)
-- [JWT Authentication](backend/JWT_AUTHENTICATION.md)
+- [Backend Routes](docs/ROUTES.md)
+- [JWT Authentication](docs/JWT_AUTHENTICATION.md)
