@@ -33,8 +33,33 @@ type NotificationTag struct {
 	CreatedAt      time.Time `json:"created_at" db:"created_at"`
 }
 
+// NotificationMemberType represents the many-to-many relationship between notifications and member types
+type NotificationMemberType struct {
+	ID             uuid.UUID `json:"id" db:"id"`
+	NotificationID uuid.UUID `json:"notification_id" db:"notification_id"`
+	MemberType     string    `json:"member_type" db:"member_type"`
+	CreatedAt      time.Time `json:"created_at" db:"created_at"`
+}
+
 // NotificationWithTags represents a notification with its associated tags
 type NotificationWithTags struct {
 	Notification
 	Tags []Tag `json:"tags"`
 }
+
+// NotificationWithTagsAndMemberTypes represents a notification with its associated tags and member types
+type NotificationWithTagsAndMemberTypes struct {
+	Notification
+	Tags        []Tag    `json:"tags"`
+	MemberTypes []string `json:"member_types"`
+}
+
+// MemberType constants for validation
+const (
+	MemberTypeMember        = "member"
+	MemberTypePresident     = "president"
+	MemberTypeCandidate     = "candidate"
+	MemberTypeOfficer       = "officer"
+	MemberTypeSchoolAdvisor = "school_advisor"
+	MemberTypeStateAdvisor  = "state_advisor"
+)

@@ -1104,3 +1104,495 @@ analytics.endSession();
 ```
 
 ---
+
+## Notifications API
+
+The Notifications API allows for creating, managing, and retrieving notifications with sophisticated targeting capabilities. Notifications can be targeted to users based on tags and member types. Management operations require specific member type permissions.
+
+### Authorization Levels
+- **Public Routes**: Require JWT authentication for viewing notifications
+- **Management Routes**: Require `state_advisor` or `officer` member type for creating, updating, and deleting notifications
+
+---
+
+### Create Notification
+Creates a new notification with optional tag and member type targeting.
+
+**Endpoint:** `POST /notifications`
+
+**Authorization:** Requires `state_advisor` or `officer` member type
+
+**Request Body:**
+```json
+{
+  "title": "string (required)",
+  "detail": "string (required)",
+  "description": "string (required)",
+  "icon": "string (optional)",
+  "sender_name": "string (required)",
+  "tag_ids": ["uuid", "uuid"] // Optional array of tag UUIDs
+  "member_types": ["string", "string"] // Optional array of member types
+}
+```
+
+**Notes:**
+- `tag_ids`: Targets users who have any of the specified tags
+- `member_types`: Targets users with any of the specified member types (e.g., "student", "advisor", "officer", "state_advisor")
+- If both tag_ids and member_types are provided, users matching either criteria will receive the notification
+
+**Response:**
+- **Status 201 Created** - Notification created successfully
+```json
+{
+  "id": "uuid",
+  "title": "string",
+  "detail": "string", 
+  "description": "string",
+  "icon": "string",
+  "sender_name": "string",
+  "created_at": "timestamp",
+  "tags": [
+    {
+      "id": "uuid",
+      "name": "string",
+      "created_at": "timestamp"
+    }
+  ],
+  "member_types": ["string", "string"]
+}
+```
+
+- **Status 400 Bad Request** - Invalid request body or member type
+```json
+{
+  "error": "Invalid member type: invalid_type"
+}
+```
+
+- **Status 401 Unauthorized** - Authentication required
+```json
+{
+  "error": "Authorization header required"
+}
+```
+
+- **Status 403 Forbidden** - Insufficient permissions
+```json
+{
+  "error": "Insufficient permissions: required member type not met"
+}
+```
+
+- **Status 500 Internal Server Error** - Server error
+```json
+{
+  "error": "Failed to create notification"
+}
+```
+
+**Example:**
+```javascript
+// Create a notification targeting specific tags and member types
+const createNotification = async (notificationData) => {
+  try {
+    const accessToken = localStorage.getItem('access_token');
+    const response = await fetch('http://localhost:8080/notifications', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${accessToken}`
+      },
+      body: JSON.stringify(notificationData)
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const notification = await response.json();
+    console.log('Created notification:', notification);
+    return notification;
+  } catch (error) {
+    console.error('Error creating notification:', error);
+  }
+};
+
+// Usage
+createNotification({
+  title: "Regional Competition Update",
+  detail: "Important information about upcoming competition",
+  description: "The regional DECA competition has been rescheduled...",
+  sender_name: "State Advisor",
+  tag_ids: ["123e4567-e89b-12d3-a456-426614174000"],
+  member_types: ["student", "advisor"]
+});
+```
+
+---
+
+### Get All Notifications
+Retrieves all notifications with their tags and member types.
+
+**Endpoint:** `GET /notifications`
+
+**Authorization:** Requires JWT authentication
+
+**Response:**
+- **Status 200 OK** - Notifications retrieved successfully
+```json
+{
+  "notifications": [
+    {
+      "id": "uuid",
+      "title": "string",
+      "detail": "string",
+      "description": "string", 
+      "icon": "string",
+      "sender_name": "string",
+      "created_at": "timestamp",
+      "tags": [
+        {
+          "id": "uuid",
+          "name": "string",
+          "created_at": "timestamp"
+        }
+      ],
+      "member_types": ["string", "string"]
+    }
+  ],
+  "total_count": 25
+}
+```
+
+**Example:**
+```javascript
+// Get all notifications
+const getAllNotifications = async () => {
+  try {
+    const accessToken = localStorage.getItem('access_token');
+    const response = await fetch('http://localhost:8080/notifications', {
+      headers: {
+        'Authorization': `Bearer ${accessToken}`
+      }
+    });
+    
+    const result = await response.json();
+    console.log('All notifications:', result);
+    return result;
+  } catch (error) {
+    console.error('Error fetching notifications:', error);
+  }
+};
+```
+
+---
+
+### Get Notification by ID
+Retrieves a specific notification by ID with tags and member types.
+
+**Endpoint:** `GET /notifications/:id`
+
+**Authorization:** Requires JWT authentication
+
+**Path Parameters:**
+- `id` (required) - Notification UUID
+
+**Response:**
+- **Status 200 OK** - Notification found
+```json
+{
+  "id": "uuid",
+  "title": "string",
+  "detail": "string",
+  "description": "string",
+  "icon": "string", 
+  "sender_name": "string",
+  "created_at": "timestamp",
+  "tags": [
+    {
+      "id": "uuid",
+      "name": "string", 
+      "created_at": "timestamp"
+    }
+  ],
+  "member_types": ["string", "string"]
+}
+```
+
+- **Status 404 Not Found** - Notification doesn't exist
+```json
+{
+  "error": "Notification not found"
+}
+```
+
+**Example:**
+```javascript
+// Get notification by ID
+const getNotification = async (notificationId) => {
+  try {
+    const accessToken = localStorage.getItem('access_token');
+    const response = await fetch(`http://localhost:8080/notifications/${notificationId}`, {
+      headers: {
+        'Authorization': `Bearer ${accessToken}`
+      }
+    });
+    
+    const notification = await response.json();
+    return notification;
+  } catch (error) {
+    console.error('Error fetching notification:', error);
+  }
+};
+```
+
+---
+
+### Get User Notifications
+Retrieves notifications targeted to a specific user based on their tags and member type.
+
+**Endpoint:** `GET /users/:id/notifications`
+
+**Authorization:** Requires JWT authentication
+
+**Path Parameters:**
+- `id` (required) - User UUID
+
+**Response:**
+- **Status 200 OK** - User notifications retrieved
+```json
+{
+  "user_id": "uuid",
+  "notifications": [
+    {
+      "id": "uuid",
+      "title": "string",
+      "detail": "string",
+      "description": "string",
+      "icon": "string",
+      "sender_name": "string", 
+      "created_at": "timestamp",
+      "tags": [
+        {
+          "id": "uuid",
+          "name": "string",
+          "created_at": "timestamp"
+        }
+      ],
+      "member_types": ["string", "string"]
+    }
+  ],
+  "total_count": 5
+}
+```
+
+- **Status 404 Not Found** - User doesn't exist
+```json
+{
+  "error": "User not found"
+}
+```
+
+**Example:**
+```javascript
+// Get notifications for a specific user
+const getUserNotifications = async (userId) => {
+  try {
+    const accessToken = localStorage.getItem('access_token');
+    const response = await fetch(`http://localhost:8080/users/${userId}/notifications`, {
+      headers: {
+        'Authorization': `Bearer ${accessToken}`
+      }
+    });
+    
+    const result = await response.json();
+    console.log('User notifications:', result);
+    return result;
+  } catch (error) {
+    console.error('Error fetching user notifications:', error);
+  }
+};
+```
+
+---
+
+### Update Notification Targets
+Updates the tags and member types for an existing notification.
+
+**Endpoint:** `PUT /notifications/:id/targets`
+
+**Authorization:** Requires `state_advisor` or `officer` member type
+
+**Path Parameters:**
+- `id` (required) - Notification UUID
+
+**Request Body:**
+```json
+{
+  "tag_ids": ["uuid", "uuid"], // Optional array of tag UUIDs to add
+  "member_types": ["string", "string"] // Optional array of member types to add
+}
+```
+
+**Notes:**
+- This endpoint adds new tags and member types to the notification
+- Existing tags and member types are preserved (no removal)
+- Database handles duplicate prevention automatically
+
+**Response:**
+- **Status 200 OK** - Targets updated successfully
+```json
+{
+  "id": "uuid",
+  "title": "string",
+  "detail": "string",
+  "description": "string",
+  "icon": "string",
+  "sender_name": "string",
+  "created_at": "timestamp",
+  "tags": [
+    {
+      "id": "uuid", 
+      "name": "string",
+      "created_at": "timestamp"
+    }
+  ],
+  "member_types": ["string", "string"]
+}
+```
+
+- **Status 404 Not Found** - Notification doesn't exist
+```json
+{
+  "error": "Notification not found"
+}
+```
+
+**Example:**
+```javascript
+// Update notification targets
+const updateNotificationTargets = async (notificationId, targets) => {
+  try {
+    const accessToken = localStorage.getItem('access_token');
+    const response = await fetch(`http://localhost:8080/notifications/${notificationId}/targets`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${accessToken}`
+      },
+      body: JSON.stringify(targets)
+    });
+    
+    const updatedNotification = await response.json();
+    return updatedNotification;
+  } catch (error) {
+    console.error('Error updating notification targets:', error);
+  }
+};
+
+// Usage
+updateNotificationTargets('123e4567-e89b-12d3-a456-426614174000', {
+  tag_ids: ["new-tag-uuid"],
+  member_types: ["officer"]
+});
+```
+
+---
+
+### Delete Notification
+Deletes a notification and all its associated tags and member type relationships.
+
+**Endpoint:** `DELETE /notifications/:id`
+
+**Authorization:** Requires `state_advisor` or `officer` member type
+
+**Path Parameters:**
+- `id` (required) - Notification UUID
+
+**Response:**
+- **Status 200 OK** - Notification deleted successfully
+```json
+{
+  "message": "Notification deleted successfully"
+}
+```
+
+- **Status 404 Not Found** - Notification doesn't exist
+```json
+{
+  "error": "Notification not found"
+}
+```
+
+**Example:**
+```javascript
+// Delete notification
+const deleteNotification = async (notificationId) => {
+  try {
+    const accessToken = localStorage.getItem('access_token');
+    const response = await fetch(`http://localhost:8080/notifications/${notificationId}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`
+      }
+    });
+    
+    const result = await response.json();
+    console.log('Delete result:', result);
+    return result;
+  } catch (error) {
+    console.error('Error deleting notification:', error);
+  }
+};
+
+// Usage with confirmation
+const deleteNotificationWithConfirmation = async (notificationId) => {
+  if (confirm('Are you sure you want to delete this notification?')) {
+    return deleteNotification(notificationId);
+  }
+};
+```
+
+---
+
+### Member Type Authorization
+
+The Notifications API implements role-based access control for management operations:
+
+#### Allowed Member Types for Management
+- `state_advisor` - Full notification management privileges
+- `officer` - Full notification management privileges
+
+#### Viewing Permissions
+- All authenticated users can view notifications
+- Users only see notifications targeted to their tags or member type
+
+#### Example Authorization Flow
+```javascript
+class NotificationManager {
+  constructor(accessToken, userMemberType) {
+    this.accessToken = accessToken;
+    this.userMemberType = userMemberType;
+  }
+
+  canManageNotifications() {
+    return ['state_advisor', 'officer'].includes(this.userMemberType);
+  }
+
+  async createNotification(data) {
+    if (!this.canManageNotifications()) {
+      throw new Error('Insufficient permissions for notification management');
+    }
+    
+    // Create notification...
+  }
+}
+
+// Usage
+const manager = new NotificationManager(accessToken, 'state_advisor');
+if (manager.canManageNotifications()) {
+  await manager.createNotification(notificationData);
+}
+```
+
+---

@@ -36,6 +36,7 @@ func main() {
 	// Register routes
 	routes.RegisterUserRoutes(router)
 	routes.RegisterAnalyticsRoutes(router)
+	routes.RegisterNotificationRoutes(router)
 
 	router.Run()
 }

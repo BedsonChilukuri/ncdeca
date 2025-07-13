@@ -48,6 +48,16 @@ CREATE TABLE notification_tags (
     UNIQUE(notification_id, tag_id) -- Prevent duplicate tag assignments
 );
 
+-- Junction table for notification-member_type many-to-many relationship
+-- This allows notifications to target specific member types
+CREATE TABLE notification_member_types (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    notification_id UUID NOT NULL REFERENCES notifications(id) ON DELETE CASCADE,
+    member_type TEXT NOT NULL CHECK (member_type IN ('member', 'president', 'candidate', 'officer', 'school_advisor', 'state_advisor')),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(notification_id, member_type) -- Prevent duplicate member type assignments
+);
+
 -- Analytics: Page Views
 -- Tracks which pages/screens are viewed and how often
 CREATE TABLE analytics_page_views (
@@ -95,7 +105,10 @@ CREATE INDEX idx_user_tags_user_id ON user_tags(user_id);
 CREATE INDEX idx_user_tags_tag_id ON user_tags(tag_id);
 CREATE INDEX idx_notification_tags_notification_id ON notification_tags(notification_id);
 CREATE INDEX idx_notification_tags_tag_id ON notification_tags(tag_id);
+CREATE INDEX idx_notification_member_types_notification_id ON notification_member_types(notification_id);
+CREATE INDEX idx_notification_member_types_member_type ON notification_member_types(member_type);
 CREATE INDEX idx_users_created_at ON users(created_at);
 CREATE INDEX idx_tags_created_at ON tags(created_at);
 CREATE INDEX idx_user_tags_created_at ON user_tags(created_at);
 CREATE INDEX idx_notifications_created_at ON notifications(created_at);
+CREATE INDEX idx_notification_member_types_created_at ON notification_member_types(created_at);

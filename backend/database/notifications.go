@@ -1,0 +1,265 @@
+package database
+
+import (
+	"database/sql"
+	"fmt"
+
+	"github.com/bedsonchilukuri/ncdeca/types"
+	"github.com/google/uuid"
+)
+
+// CreateNotification creates a new notification
+func CreateNotification(title, detail, description, senderName string, icon *string) (*types.Notification, error) {
+	db := GetConnection()
+
+	notification := types.Notification{
+		ID:          uuid.New(),
+		Title:       title,
+		Detail:      detail,
+		Description: description,
+		Icon:        icon,
+		SenderName:  senderName,
+	}
+
+	query := `
+		INSERT INTO notifications (id, title, detail, description, icon, sender_name) 
+		VALUES (:id, :title, :detail, :description, :icon, :sender_name)
+		RETURNING created_at`
+
+	rows, err := db.NamedQuery(query, notification)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create notification: %w", err)
+	}
+	defer rows.Close()
+
+	if rows.Next() {
+		err = rows.Scan(&notification.CreatedAt)
+		if err != nil {
+			return nil, fmt.Errorf("failed to scan created_at: %w", err)
+		}
+	}
+
+	return &notification, nil
+}
+
+// GetNotificationByID retrieves a notification by ID
+func GetNotificationByID(notificationID uuid.UUID) (*types.Notification, error) {
+	db := GetConnection()
+
+	var notification types.Notification
+	query := `SELECT id, title, detail, description, icon, sender_name, created_at FROM notifications WHERE id = $1`
+
+	err := db.Get(&notification, query, notificationID)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, fmt.Errorf("notification not found")
+		}
+		return nil, fmt.Errorf("failed to get notification: %w", err)
+	}
+
+	return &notification, nil
+}
+
+// AddTagToNotification adds a tag to a notification
+func AddTagToNotification(notificationID, tagID uuid.UUID) error {
+	db := GetConnection()
+
+	query := `
+		INSERT INTO notification_tags (id, notification_id, tag_id) 
+		VALUES ($1, $2, $3)
+		ON CONFLICT (notification_id, tag_id) DO NOTHING`
+
+	_, err := db.Exec(query, uuid.New(), notificationID, tagID)
+	if err != nil {
+		return fmt.Errorf("failed to add tag to notification: %w", err)
+	}
+
+	return nil
+}
+
+// AddMemberTypeToNotification adds a member type to a notification
+func AddMemberTypeToNotification(notificationID uuid.UUID, memberType string) error {
+	db := GetConnection()
+
+	// Validate member type
+	validMemberTypes := map[string]bool{
+		types.MemberTypeMember:        true,
+		types.MemberTypePresident:     true,
+		types.MemberTypeCandidate:     true,
+		types.MemberTypeOfficer:       true,
+		types.MemberTypeSchoolAdvisor: true,
+		types.MemberTypeStateAdvisor:  true,
+	}
+	if !validMemberTypes[memberType] {
+		return fmt.Errorf("invalid member type: must be one of member, president, candidate, officer, school_advisor, state_advisor")
+	}
+
+	query := `
+		INSERT INTO notification_member_types (id, notification_id, member_type) 
+		VALUES ($1, $2, $3)
+		ON CONFLICT (notification_id, member_type) DO NOTHING`
+
+	_, err := db.Exec(query, uuid.New(), notificationID, memberType)
+	if err != nil {
+		return fmt.Errorf("failed to add member type to notification: %w", err)
+	}
+
+	return nil
+}
+
+// RemoveTagFromNotification removes a tag from a notification
+func RemoveTagFromNotification(notificationID, tagID uuid.UUID) error {
+	db := GetConnection()
+
+	query := `DELETE FROM notification_tags WHERE notification_id = $1 AND tag_id = $2`
+	_, err := db.Exec(query, notificationID, tagID)
+	if err != nil {
+		return fmt.Errorf("failed to remove tag from notification: %w", err)
+	}
+
+	return nil
+}
+
+// RemoveMemberTypeFromNotification removes a member type from a notification
+func RemoveMemberTypeFromNotification(notificationID uuid.UUID, memberType string) error {
+	db := GetConnection()
+
+	query := `DELETE FROM notification_member_types WHERE notification_id = $1 AND member_type = $2`
+	_, err := db.Exec(query, notificationID, memberType)
+	if err != nil {
+		return fmt.Errorf("failed to remove member type from notification: %w", err)
+	}
+
+	return nil
+}
+
+// GetNotificationWithTagsAndMemberTypes retrieves a notification with its associated tags and member types
+func GetNotificationWithTagsAndMemberTypes(notificationID uuid.UUID) (*types.NotificationWithTagsAndMemberTypes, error) {
+	db := GetConnection()
+
+	// Get notification
+	notification, err := GetNotificationByID(notificationID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Get tags
+	var tags []types.Tag
+	tagQuery := `
+		SELECT t.id, t.name, t.color, t.created_at 
+		FROM tags t
+		INNER JOIN notification_tags nt ON t.id = nt.tag_id
+		WHERE nt.notification_id = $1
+		ORDER BY t.name`
+
+	err = db.Select(&tags, tagQuery, notificationID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get notification tags: %w", err)
+	}
+
+	// Get member types
+	var memberTypes []string
+	memberTypeQuery := `
+		SELECT member_type 
+		FROM notification_member_types
+		WHERE notification_id = $1
+		ORDER BY member_type`
+
+	err = db.Select(&memberTypes, memberTypeQuery, notificationID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get notification member types: %w", err)
+	}
+
+	return &types.NotificationWithTagsAndMemberTypes{
+		Notification: *notification,
+		Tags:         tags,
+		MemberTypes:  memberTypes,
+	}, nil
+}
+
+// GetNotificationsForUser retrieves notifications that target a specific user based on their tags and member type
+func GetNotificationsForUser(userID uuid.UUID) ([]types.NotificationWithTagsAndMemberTypes, error) {
+	db := GetConnection()
+
+	// First get the user to know their member type and tags
+	user, err := GetUserWithTags(userID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get user: %w", err)
+	}
+
+	// Get notifications that target this user's member type or any of their tags
+	var notificationIDs []uuid.UUID
+	query := `
+		SELECT DISTINCT n.id
+		FROM notifications n
+		LEFT JOIN notification_member_types nmt ON n.id = nmt.notification_id
+		LEFT JOIN notification_tags nt ON n.id = nt.notification_id
+		LEFT JOIN user_tags ut ON nt.tag_id = ut.tag_id AND ut.user_id = $1
+		WHERE nmt.member_type = $2 OR ut.user_id IS NOT NULL
+		ORDER BY n.created_at DESC`
+
+	err = db.Select(&notificationIDs, query, userID, user.MemberType)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get notification IDs for user: %w", err)
+	}
+
+	// Get full notification details for each ID
+	var notifications []types.NotificationWithTagsAndMemberTypes
+	for _, id := range notificationIDs {
+		notification, err := GetNotificationWithTagsAndMemberTypes(id)
+		if err != nil {
+			return nil, fmt.Errorf("failed to get notification details: %w", err)
+		}
+		notifications = append(notifications, *notification)
+	}
+
+	return notifications, nil
+}
+
+// GetAllNotifications retrieves all notifications with their tags and member types
+func GetAllNotifications() ([]types.NotificationWithTagsAndMemberTypes, error) {
+	db := GetConnection()
+
+	// Get all notification IDs
+	var notificationIDs []uuid.UUID
+	query := `SELECT id FROM notifications ORDER BY created_at DESC`
+
+	err := db.Select(&notificationIDs, query)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get notification IDs: %w", err)
+	}
+
+	// Get full notification details for each ID
+	var notifications []types.NotificationWithTagsAndMemberTypes
+	for _, id := range notificationIDs {
+		notification, err := GetNotificationWithTagsAndMemberTypes(id)
+		if err != nil {
+			return nil, fmt.Errorf("failed to get notification details: %w", err)
+		}
+		notifications = append(notifications, *notification)
+	}
+
+	return notifications, nil
+}
+
+// DeleteNotification deletes a notification and all its relationships
+func DeleteNotification(notificationID uuid.UUID) error {
+	db := GetConnection()
+
+	query := `DELETE FROM notifications WHERE id = $1`
+	result, err := db.Exec(query, notificationID)
+	if err != nil {
+		return fmt.Errorf("failed to delete notification: %w", err)
+	}
+
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("failed to check affected rows: %w", err)
+	}
+
+	if rowsAffected == 0 {
+		return fmt.Errorf("notification not found")
+	}
+
+	return nil
+}
