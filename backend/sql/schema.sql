@@ -3,7 +3,8 @@ CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     first_name TEXT NOT NULL,
     last_name TEXT NOT NULL,
-    district SMALLINT NOT NULL,
+    county TEXT NOT NULL,
+    member_type TEXT NOT NULL CHECK (member_type IN ('member', 'president', 'candidate', 'officer', 'school_advisor', 'state_advisor')),
     password_digest TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

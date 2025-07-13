@@ -12,18 +12,20 @@ import (
 
 // CreateUserRequest represents the request body for creating a user
 type CreateUserRequest struct {
-	FirstName string `json:"first_name" binding:"required"`
-	LastName  string `json:"last_name" binding:"required"`
-	District  int16  `json:"district" binding:"required"`
-	Password  string `json:"password" binding:"required"`
+	FirstName  string `json:"first_name" binding:"required"`
+	LastName   string `json:"last_name" binding:"required"`
+	County     string `json:"county" binding:"required"`
+	MemberType string `json:"member_type" binding:"required,oneof=member president candidate officer school_advisor state_advisor"`
+	Password   string `json:"password" binding:"required"`
 }
 
 // UpdateUserRequest represents the request body for updating a user
 type UpdateUserRequest struct {
-	FirstName string      `json:"first_name" binding:"required"`
-	LastName  string      `json:"last_name" binding:"required"`
-	District  int16       `json:"district" binding:"required"`
-	TagIDs    []uuid.UUID `json:"tag_ids"` // Optional array of tag UUIDs
+	FirstName  string      `json:"first_name" binding:"required"`
+	LastName   string      `json:"last_name" binding:"required"`
+	County     string      `json:"county" binding:"required"`
+	MemberType string      `json:"member_type" binding:"required,oneof=member president candidate officer school_advisor state_advisor"`
+	TagIDs     []uuid.UUID `json:"tag_ids"` // Optional array of tag UUIDs
 }
 
 // AuthenticateUserRequest represents the request body for user authentication
@@ -58,7 +60,7 @@ func CreateUser(c *gin.Context) {
 		return
 	}
 
-	user, err := database.CreateUser(req.FirstName, req.LastName, req.District, req.Password)
+	user, err := database.CreateUser(req.FirstName, req.LastName, req.County, req.MemberType, req.Password)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
 		return
@@ -108,7 +110,7 @@ func UpdateUser(c *gin.Context) {
 	}
 
 	// Update user basic info
-	_, err = database.UpdateUser(userID, req.FirstName, req.LastName, req.District)
+	_, err = database.UpdateUser(userID, req.FirstName, req.LastName, req.County, req.MemberType)
 	if err != nil {
 		if err.Error() == "user not found" {
 			c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})

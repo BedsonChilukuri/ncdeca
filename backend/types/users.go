@@ -11,7 +11,8 @@ type User struct {
 	ID             uuid.UUID `json:"id" db:"id"`
 	FirstName      string    `json:"first_name" db:"first_name"`
 	LastName       string    `json:"last_name" db:"last_name"`
-	District       int16     `json:"district" db:"district"` // SMALLINT maps to int16
+	County         string    `json:"county" db:"county"`
+	MemberType     string    `json:"member_type" db:"member_type"`
 	PasswordDigest string    `json:"-" db:"password_digest"` // Hidden from JSON responses
 	CreatedAt      time.Time `json:"created_at" db:"created_at"`
 }
