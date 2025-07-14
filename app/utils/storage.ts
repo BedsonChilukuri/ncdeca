@@ -1,0 +1,78 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export interface OnboardingData {
+  isCompleted: boolean;
+  currentStep: number;
+  userData?: {
+    name?: string;
+    county?: string;
+	tags?: {
+		id: string;
+		name: string;
+		color: string; // Hex color code
+	}[];
+  };
+}
+
+const ONBOARDING_KEY = 'onboarding_data';
+
+export const StorageService = {
+  // Get onboarding data
+  async getOnboardingData(): Promise<OnboardingData | null> {
+    try {
+      const data = await AsyncStorage.getItem(ONBOARDING_KEY);
+      return data ? JSON.parse(data) : null;
+    } catch (error) {
+      console.error('Error getting onboarding data:', error);
+      return null;
+    }
+  },
+
+  // Save onboarding data
+  async saveOnboardingData(data: OnboardingData): Promise<void> {
+    try {
+      await AsyncStorage.setItem(ONBOARDING_KEY, JSON.stringify(data));
+    } catch (error) {
+      console.error('Error saving onboarding data:', error);
+    }
+  },
+
+  // Update onboarding step
+  async updateOnboardingStep(step: number, userData?: any): Promise<void> {
+    try {
+      const existingData = await this.getOnboardingData();
+      const updatedData: OnboardingData = {
+        isCompleted: false,
+        currentStep: step,
+        userData: { ...existingData?.userData, ...userData },
+      };
+      await this.saveOnboardingData(updatedData);
+    } catch (error) {
+      console.error('Error updating onboarding step:', error);
+    }
+  },
+
+  // Mark onboarding as completed
+  async completeOnboarding(finalUserData?: any): Promise<void> {
+    try {
+      const existingData = await this.getOnboardingData();
+      const completedData: OnboardingData = {
+        isCompleted: true,
+        currentStep: 0,
+        userData: { ...existingData?.userData, ...finalUserData },
+      };
+      await this.saveOnboardingData(completedData);
+    } catch (error) {
+      console.error('Error completing onboarding:', error);
+    }
+  },
+
+  // Reset onboarding (for testing)
+  async resetOnboarding(): Promise<void> {
+    try {
+      await AsyncStorage.removeItem(ONBOARDING_KEY);
+    } catch (error) {
+      console.error('Error resetting onboarding:', error);
+    }
+  },
+};

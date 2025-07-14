@@ -1,12 +1,34 @@
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Alert, Platform, StyleSheet, TouchableOpacity } from 'react-native';
 
 import { HelloWave } from '@/components/HelloWave';
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
+import { StorageService } from '@/utils/storage';
 
 export default function HomeScreen() {
+  const router = useRouter();
+
+  const resetOnboarding = async () => {
+    Alert.alert(
+      'Reset Onboarding',
+      'This will reset your onboarding progress and take you back to the beginning. Continue?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Reset',
+          style: 'destructive',
+          onPress: async () => {
+            await StorageService.resetOnboarding();
+            router.replace('/onboarding' as any);
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
@@ -51,6 +73,13 @@ export default function HomeScreen() {
           <ThemedText type="defaultSemiBold">app-example</ThemedText>.
         </ThemedText>
       </ThemedView>
+
+      {/* Test button for onboarding reset */}
+      <ThemedView style={styles.stepContainer}>
+        <TouchableOpacity style={styles.resetButton} onPress={resetOnboarding}>
+          <ThemedText style={styles.resetButtonText}>Reset Onboarding (Test)</ThemedText>
+        </TouchableOpacity>
+      </ThemedView>
     </ParallaxScrollView>
   );
 }
@@ -71,5 +100,16 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     position: 'absolute',
+  },
+  resetButton: {
+    backgroundColor: '#ff6b6b',
+    padding: 12,
+    borderRadius: 8,
+    marginTop: 10,
+  },
+  resetButtonText: {
+    color: 'white',
+    textAlign: 'center',
+    fontWeight: '600',
   },
 });
