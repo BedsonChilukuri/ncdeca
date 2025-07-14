@@ -3,8 +3,9 @@ import { useSegments } from 'expo-router';
 import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui';
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+import "@/global.css"
 
-// This file is a combination of poor documentation, a couple hours losing sleep,
+// This file is a combination of poor documentation, a couple hours losing sleep
 // and what I can only assume to be the graceful hand of God - This "expo-router/ui" bs
 // ah Tab system is going to be the end of me. I would clean this up, but for some reason 
 // this exact configuration is the only thing that works. Too many Views or some bs and 
@@ -14,13 +15,13 @@ import { Text, TouchableOpacity, View } from 'react-native';
 
 export default function TabLayout() {
   const segments = useSegments();
-  const currentTab = segments[1];
+  const currentTab = segments[1]; // Get the current tab from segments
   
   return (
     <Tabs>
       <TabSlot />
       <TabList asChild>
-        <View style={{position: "absolute", bottom: 0}} className='w-full h-20 flex flex-row justify-center px-4 pt-3 pb-1.5 bg-white items-center rounded-3xl'>
+        <View className='absolute bottom-0 w-full h-20 flex flex-row justify-center px-4 pt-3 pb-6 bg-white items-center rounded-3xl'>
           <TabTrigger name="home" href="/(tabs)/home" reset="always" asChild>
             <TouchableOpacity style={{flex: 1, alignItems: 'center', justifyContent: "center"}}>
               {currentTab === 'home' || currentTab === undefined ? (
