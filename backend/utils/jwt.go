@@ -18,7 +18,7 @@ const (
 // Token durations
 const (
 	AccessTokenDuration  = 15 * time.Minute   // Short-lived
-	RefreshTokenDuration = 7 * 24 * time.Hour // 7 days
+	RefreshTokenDuration = 14 * 24 * time.Hour // 14 days
 )
 
 // CustomClaims represents the JWT claims structure
