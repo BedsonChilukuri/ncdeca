@@ -1,33 +1,94 @@
-import { Tabs } from 'expo-router';
+import { IconSymbol } from '@/components/ui/IconSymbol';
+import { useSegments } from 'expo-router';
+import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui';
 import React from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
 
-import CustomTabBar from '@/components/CustomTabBar';
+// This file is a combination of poor documentation, a couple hours losing sleep,
+// and what I can only assume to be the graceful hand of God - This "expo-router/ui" bs
+// ah Tab system is going to be the end of me. I would clean this up, but for some reason 
+// this exact configuration is the only thing that works. Too many Views or some bs and 
+// it decides to break
+//
+// - Trevor
 
 export default function TabLayout() {
+  const segments = useSegments();
+  const currentTab = segments[1];
+  
   return (
-    <Tabs
-      tabBar={(props) => <CustomTabBar {...props} />}
-      screenOptions={{
-        headerShown: false,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-        }}
-      />
-      <Tabs.Screen
-        name="account"
-        options={{
-          title: 'Account',
-        }}
-      />
+    <Tabs>
+      <TabSlot />
+      <TabList asChild>
+        <View style={{position: "absolute", bottom: 0}} className='w-full h-20 flex flex-row justify-center px-4 pt-3 pb-1.5 bg-white items-center rounded-3xl'>
+          <TabTrigger name="home" href="/(tabs)/home" reset="always" asChild>
+            <TouchableOpacity style={{flex: 1, alignItems: 'center', justifyContent: "center"}}>
+              {currentTab === 'home' || currentTab === undefined ? (
+                <View className='bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row'>
+                  <IconSymbol 
+                    name='house.fill' 
+                    color="#539df3" 
+                    style={{ overflow: "hidden" }} 
+                    size={24} 
+                  />
+                  <Text className='text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left'>Home</Text>
+                </View>
+              ) : (
+                <IconSymbol 
+                  name='house.fill'
+                  color="#484C52" 
+                  style={{maxWidth: "100%", overflow: "hidden" }} 
+                  size={24} 
+                />
+              )}
+            </TouchableOpacity>
+          </TabTrigger>
+          <TabTrigger name="explore" href="/(tabs)/explore" asChild>
+            <TouchableOpacity style={{flex: 1, alignItems: 'center', justifyContent: "center"}}>
+              {currentTab === 'explore' ? (
+                <View className='bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row'>
+                  <IconSymbol 
+                    name='paperplane.fill' 
+                    color="#539df3" 
+                    style={{ overflow: "hidden" }} 
+                    size={24} 
+                  />
+                  <Text className='text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left'>Explore</Text>
+                </View>
+              ) : (
+                <IconSymbol 
+                  name='paperplane.fill'
+                  color="#484C52" 
+                  style={{maxWidth: "100%", overflow: "hidden" }} 
+                  size={24} 
+                />
+              )}
+            </TouchableOpacity>
+          </TabTrigger>
+          <TabTrigger name="account" href="/(tabs)/account" asChild>
+            <TouchableOpacity style={{flex: 1, alignItems: 'center', justifyContent: "center"}}>
+              {currentTab === 'account' ? (
+                <View className='bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row'>
+                  <IconSymbol 
+                    name='person.fill' 
+                    color="#539df3" 
+                    style={{ overflow: "hidden" }} 
+                    size={24} 
+                  />
+                  <Text className='text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left'>Account</Text>
+                </View>
+              ) : (
+                <IconSymbol 
+                  name='person.fill'
+                  color="#484C52" 
+                  style={{maxWidth: "100%", overflow: "hidden" }} 
+                  size={24} 
+                />
+              )}
+            </TouchableOpacity>
+          </TabTrigger>
+        </View>
+      </TabList>
     </Tabs>
   );
 }
