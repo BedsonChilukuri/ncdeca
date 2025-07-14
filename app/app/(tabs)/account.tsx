@@ -21,9 +21,9 @@ export default function GradientBackground() {
   return (
     <View style={styles.background}>
       <LinearGradient
-        colors={['rgba(0, 114, 206, 0.1)', '#FFFFFF']}
-        start={{ x: 0.5, y: -0.2 }}
-        end={{ x: 0.5, y: 1 }}
+        colors={['rgba(0, 114, 206, 0.2)', '#F2F0EF']}
+        start={{ x: 0, y: -0.2 }}
+        end={{ x: 0, y: 1 }}
         style={styles.container}
       >
         <View style={styles.list}>
