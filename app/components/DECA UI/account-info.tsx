@@ -2,6 +2,9 @@ import {Text, View, StyleSheet} from 'react-native';
 import {useFonts} from 'expo-font';
 import {Dimensions} from 'react-native';
 import NameBox from './name-box';
+import CountyBox from './county-box';
+import TypeBox from './type-box';
+import EditButton from './edit-button';
 
 export default function AccountInfo() {
     const {width, height} = Dimensions.get('window');
@@ -18,7 +21,16 @@ export default function AccountInfo() {
     return (
         <View style={[styles.container, { width: accountInfoWidth, height: accountInfoHeight }]}>
             <Text style={styles.title}>Information: </Text>
-            <NameBox name="John Doe" />
+            <Text style={styles.lightText}>Account Name:</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <NameBox name="John Doe" />
+                <EditButton onPress={() => {}} height={45} />
+            </View>
+            <Text style={[styles.lightText, { marginTop: 2 }]}>County:</Text>
+            <CountyBox county="Mecklenburg" />
+            <Text style={[styles.lightText, { marginTop: 2 }]}>Account Type:</Text>
+            <TypeBox accountType="Member" />
+
         </View>
     );
 }
@@ -47,5 +59,7 @@ const styles = StyleSheet.create({
         fontFamily: 'Figtree',
         color: '#7B7B7B',
         marginBottom: 4,
+        marginHorizontal: 3,
+        fontWeight: '600',
     }
 });
