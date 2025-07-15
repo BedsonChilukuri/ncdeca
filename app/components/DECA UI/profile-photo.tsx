@@ -14,12 +14,12 @@ export default function ProfilePhoto() {
         style={[styles.rectangle, { width: rectangleWidth, height: rectangleHeight }]}
         imageStyle={{ borderRadius: 20 }}
         >
-        {/*<View style={styles.circle}>
+        <View style={styles.circle}>
             <Image
             source={require('../../assets/images/profile.jpeg')}
             style={[styles.circleImage, { width: circleWidth, height: circleHeight }]}
             />
-        </View>*/}
+        </View>
         </ImageBackground>
     );
     }

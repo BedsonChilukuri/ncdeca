@@ -1,11 +1,12 @@
 import {Text, View, StyleSheet} from 'react-native';
 import {useFonts} from 'expo-font';
 import {Dimensions} from 'react-native';
+import NameBox from './name-box';
 
 export default function AccountInfo() {
     const {width, height} = Dimensions.get('window');
     const accountInfoWidth = width * 0.92; // 90% of screen width
-    const accountInfoHeight = height * 0.313; // Adjust height as needed
+    const accountInfoHeight = height * 0.37; // Adjust height as needed
     const [fontsLoaded] = useFonts({
         'Figtree': require('../../assets/fonts/Figtree.ttf'),
     });
@@ -17,6 +18,7 @@ export default function AccountInfo() {
     return (
         <View style={[styles.container, { width: accountInfoWidth, height: accountInfoHeight }]}>
             <Text style={styles.title}>Information: </Text>
+            <NameBox name="John Doe" />
         </View>
     );
 }
@@ -40,4 +42,10 @@ const styles = StyleSheet.create({
         color: '#000000',
         marginBottom: 8
     },
+    lightText: {
+        fontSize: 16,
+        fontFamily: 'Figtree',
+        color: '#7B7B7B',
+        marginBottom: 4,
+    }
 });
