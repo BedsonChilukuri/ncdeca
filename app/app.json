@@ -9,7 +9,8 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "android.ncdeca.bedson.tech"
     },
     "android": {
       "package": "android.ncdeca.bedson.tech",
