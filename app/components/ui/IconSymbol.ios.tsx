@@ -14,12 +14,13 @@ export function IconSymbol({
   style?: StyleProp<ViewStyle>;
   weight?: SymbolWeight;
 }) {
+  console.log(name)
   return (
     <SymbolView
       weight={weight}
       tintColor={color}
-      resizeMode="scaleAspectFit"
       name={name}
+      type={"hierarchical"}
       style={[
         {
           width: size,

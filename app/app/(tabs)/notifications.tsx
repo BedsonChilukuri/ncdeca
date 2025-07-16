@@ -115,7 +115,7 @@ export default function Notifications() {
     };
 
 	return (
-		<SafeAreaView className="flex-1 bg-white">
+		<SafeAreaView className="bg-white h-full">
             <View>
                 <Text className="text-3xl mx-auto font-bold p-2">Notifications</Text>
             </View>
@@ -123,6 +123,7 @@ export default function Notifications() {
                 colors={['rgba(0, 114, 206, 0.2)', '#F2F0EF']}
                 start={{ x: 0, y: -0.2 }}
                 end={{ x: 0, y: 1 }}
+                style={{ height: "100%" }}
                 className="flex-1 flex">
                 <View className="px-4 py-3">
                     <View className="flex-row justify-center gap-x-3 flex-wrap">
