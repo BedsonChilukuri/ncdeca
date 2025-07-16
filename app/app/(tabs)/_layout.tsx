@@ -44,6 +44,28 @@ export default function TabLayout() {
               )}
             </TouchableOpacity>
           </TabTrigger>
+          <TabTrigger name="notifications" href="/(tabs)/notifications" asChild>
+            <TouchableOpacity style={{flex: 1, alignItems: 'center', justifyContent: "center"}}>
+              {currentTab === 'notifications' ? (
+                <View className='bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row'>
+                  <IconSymbol 
+                    name='bell.fill' 
+                    color="#539df3" 
+                    style={{ overflow: "hidden" }} 
+                    size={24} 
+                  />
+                  <Text className='text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left'>Notifications</Text>
+                </View>
+              ) : (
+                <IconSymbol 
+                  name='bell.fill'
+                  color="#484C52" 
+                  style={{maxWidth: "100%", overflow: "hidden" }} 
+                  size={24} 
+                />
+              )}
+            </TouchableOpacity>
+          </TabTrigger>
           <TabTrigger name="explore" href="/(tabs)/explore" asChild>
             <TouchableOpacity style={{flex: 1, alignItems: 'center', justifyContent: "center"}}>
               {currentTab === 'explore' ? (

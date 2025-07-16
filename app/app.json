@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "app",
+    "name": "NC DECA",
     "slug": "app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -35,7 +35,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true
