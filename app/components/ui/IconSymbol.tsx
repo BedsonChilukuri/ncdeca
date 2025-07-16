@@ -19,7 +19,8 @@ const MAPPING = {
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
   'person.fill': 'person',
-  'bell.fill': 'notifications'
+  'bell.fill': 'notifications',
+  'tag.fill': 'label'
 } as IconMapping;
 
 /**

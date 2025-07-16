@@ -66,21 +66,21 @@ export default function TabLayout() {
               )}
             </TouchableOpacity>
           </TabTrigger>
-          <TabTrigger name="explore" href="/(tabs)/explore" asChild>
+          <TabTrigger name="tags" href="/(tabs)/tags" asChild>
             <TouchableOpacity style={{flex: 1, alignItems: 'center', justifyContent: "center"}}>
-              {currentTab === 'explore' ? (
+              {currentTab === 'tags' ? (
                 <View className='bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row'>
                   <IconSymbol 
-                    name='paperplane.fill' 
+                    name='tag.fill' 
                     color="#539df3" 
                     style={{ overflow: "hidden" }} 
                     size={24} 
                   />
-                  <Text className='text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left'>Explore</Text>
+                  <Text className='text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left'>Notifications</Text>
                 </View>
               ) : (
                 <IconSymbol 
-                  name='paperplane.fill'
+                  name='tag.fill'
                   color="#484C52" 
                   style={{maxWidth: "100%", overflow: "hidden" }} 
                   size={24} 

@@ -8,6 +8,7 @@ import { Dimensions } from 'react-native';
 import Header from '@/components/DECA UI/Header'; // Adjust the import path as necessary
 import NameTag from '@/components/DECA UI/AccountPage/nametag'; // Adjust the import path as necessary
 import AccountInfo from '@/components/DECA UI/AccountPage/account-info'; // Adjust the import path as necessary
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function GradientBackground() {
 
@@ -19,7 +20,10 @@ export default function GradientBackground() {
     const spacerHeight = height * 0.05; 
 
   return (
-    <View style={styles.background}>
+    <SafeAreaView style={styles.background}>
+      <View>
+          <Text className="text-3xl mx-auto font-bold p-2">Account</Text>
+      </View>
       <LinearGradient
         colors={['rgba(0, 114, 206, 0.2)', '#F2F0EF']}
         start={{ x: 0, y: -0.2 }}
@@ -27,16 +31,16 @@ export default function GradientBackground() {
         style={styles.container}
       >
         <View style={styles.list}>
-            <Spacer height={spacerHeight} />
+            {/* <Spacer height={spacerHeight} />
             <View style={styles.header}>
                 <Header title="Account" />
-            </View>
+            </View> */}
             <ImageWithCircle />
             <NameTag name="Ved Modak" />
             <AccountInfo />
         </View>
       </LinearGradient>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -49,6 +53,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'flex-start',
+    paddingTop: 20
   },
   text: {
     color: '#000',

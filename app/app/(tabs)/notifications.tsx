@@ -1,27 +1,48 @@
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 import * as React from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+// TypeScript type based on the Go server struct
+type Notification = {
+    id: string; // UUID as string in TypeScript
+    title: string;
+    detail: string;
+    description: string;
+    icon?: string; // Optional icon URL/identifier
+    sender_name: string;
+    created_at: string; // ISO date string
+    // Adding tags for filtering (this might come from a separate endpoint or be derived)
+    tags: string[];
+};
+
 export default function Notifications() {
     const [selectedFilters, setSelectedFilters] = React.useState<string[]>([]);
+    const router = useRouter();
 
     const filters = ["ICDC", "Advisor", "Officer"];
 
-    // Sample notification data with tags
-    const notifications = [
+    // Sample notification data matching the server structure
+    const notifications: Notification[] = [
         {
-            id: 1,
+            id: "550e8400-e29b-41d4-a716-446655440001",
             title: "Executive Board",
-            content: "Advisors! Don't forget to submit your NC DECA membership dues. More information in e-mail ...",
-            time: "2d ago",
+            detail: "NC DECA Membership Dues Reminder",
+            description: "Advisors! Don't forget to submit your NC DECA membership dues. More information in e-mail sent earlier this week. Deadline is approaching fast!",
+            icon: "https://example.com/deca-icon.jpg",
+            sender_name: "NC DECA Executive Board",
+            created_at: "2025-07-13T10:30:00Z",
             tags: ["Advisor"]
         },
         {
-            id: 2,
+            id: "550e8400-e29b-41d4-a716-446655440002",
             title: "North Carolina DECA",
-            content: "Chapter event submissions are due this Friday, at 5:00 PM! Remind your chapter presidents ...",
-            time: "6h ago",
+            detail: "Chapter Event Submissions Due Friday",
+            description: "Chapter event submissions are due this Friday, at 5:00 PM! Remind your chapter presidents to complete their submissions before the deadline.",
+            icon: "https://example.com/nc-deca-icon.jpg",
+            sender_name: "NC DECA State Office",
+            created_at: "2025-07-15T12:45:00Z",
             tags: ["ICDC", "Officer"]
         }
     ];
@@ -50,6 +71,31 @@ export default function Notifications() {
         );
     }, [selectedFilters]);
 
+    // Helper function to format the created_at timestamp
+    const formatTime = (isoString: string) => {
+        const date = new Date(isoString);
+        const now = new Date();
+        const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
+        
+        if (diffInHours < 1) return "Just now";
+        if (diffInHours < 24) return `${diffInHours}h ago`;
+        const diffInDays = Math.floor(diffInHours / 24);
+        return `${diffInDays}d ago`;
+    };
+
+    // Helper function to truncate description at 100 characters
+    const truncateDescription = (description: string, maxLength: number = 100) => {
+        if (description.length <= maxLength) return description;
+        
+        // Find the next space after maxLength to avoid cutting words
+        let truncateIndex = maxLength;
+        while (truncateIndex < description.length && description[truncateIndex] !== ' ') {
+            truncateIndex++;
+        }
+        
+        return description.substring(0, truncateIndex).trim() + "...";
+    };
+
     const getTagColor = (tag: string) => {
         switch (tag) {
             case "ICDC": return "bg-green-500";
@@ -59,10 +105,19 @@ export default function Notifications() {
         }
     };
 
+    const handleNotificationPress = (notification: Notification) => {
+        router.push({
+            pathname: "/notification-detail",
+            params: {
+                notification: JSON.stringify(notification)
+            }
+        });
+    };
+
 	return (
 		<SafeAreaView className="flex-1 bg-white">
             <View>
-                <Text className="text-4xl mx-auto font-bold p-2">Notifications</Text>
+                <Text className="text-3xl mx-auto font-bold p-2">Notifications</Text>
             </View>
 			<LinearGradient
                 colors={['rgba(0, 114, 206, 0.2)', '#F2F0EF']}
@@ -109,7 +164,11 @@ export default function Notifications() {
                 </View>
                 <View className="flex px-4 gap-y-4">
                     {filteredNotifications.map((notification) => (
-                        <View key={notification.id} className="bg-white rounded-xl p-4 shadow-lg mx-2">
+                        <TouchableOpacity 
+                            key={notification.id} 
+                            onPress={() => handleNotificationPress(notification)}
+                            className="bg-white rounded-xl p-4 shadow-lg mx-2"
+                        >
                             <View className="flex-row items-start gap-x-3">
                                 {/* DECA Diamond Image */}
                                 <Image 
@@ -138,16 +197,16 @@ export default function Notifications() {
                                         </View>
 
                                         <Text className="text-xs text-gray-400 ml-auto">
-                                            {notification.time}
+                                            {formatTime(notification.created_at)}
                                         </Text>
                                     </View>
                                     
                                     <Text className="text-sm text-gray-600 mb-1 leading-5">
-                                        {notification.content}
+                                        {truncateDescription(notification.description)}
                                     </Text>
                                 </View>
                             </View>
-                        </View>
+                        </TouchableOpacity>
                     ))}
 
                     {/* Show message when no notifications match filters */}
