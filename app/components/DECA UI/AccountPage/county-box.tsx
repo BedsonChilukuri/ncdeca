@@ -2,10 +2,10 @@ import {Text, View, StyleSheet} from 'react-native';
 import {useFonts} from 'expo-font';
 import {Dimensions} from 'react-native';
 
-export default function TypeBox({ accountType }: { accountType: string }) {
+export default function CountyBox({ county }: { county: string }) {
     const {width, height} = Dimensions.get('window');
     const [fontsLoaded] = useFonts({
-        'Figtree': require('../../assets/fonts/Figtree.ttf'),
+        'Figtree': require('../../../assets/fonts/Figtree.ttf'),
     });
 
     if (!fontsLoaded) {
@@ -14,14 +14,14 @@ export default function TypeBox({ accountType }: { accountType: string }) {
 
     return (
         <View style={styles.container}>
-            <Text style={styles.name}>{accountType}</Text>
+            <Text style={styles.name}>{county}</Text>
         </View>
     )
 }
 
 const styles = StyleSheet.create({
     container: {
-        width: '100%',
+        width: '80%',
         padding: 8,
         paddingVertical: 12,
         marginBottom: 10,

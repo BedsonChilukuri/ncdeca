@@ -5,13 +5,16 @@ import NameBox from './name-box';
 import CountyBox from './county-box';
 import TypeBox from './type-box';
 import EditButton from './edit-button';
+import LocationBox from './location-box';
+import InfoButtonCounty from './infoCounty';
+import InfoButtonAccount from './infoAccount';
 
 export default function AccountInfo() {
     const {width, height} = Dimensions.get('window');
     const accountInfoWidth = width * 0.92; // 90% of screen width
-    const accountInfoHeight = height * 0.37; // Adjust height as needed
+    const accountInfoHeight = height * 0.45; // Adjust height as needed
     const [fontsLoaded] = useFonts({
-        'Figtree': require('../../assets/fonts/Figtree.ttf'),
+        'Figtree': require('../../../assets/fonts/Figtree.ttf'),
     });
 
     if (!fontsLoaded) {
@@ -23,13 +26,23 @@ export default function AccountInfo() {
             <Text style={styles.title}>Information: </Text>
             <Text style={styles.lightText}>Account Name:</Text>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <NameBox name="John Doe" />
+                <NameBox name="Ved Modak" />
                 <EditButton onPress={() => {}} height={45} />
             </View>
-            <Text style={[styles.lightText, { marginTop: 2 }]}>County:</Text>
-            <CountyBox county="Mecklenburg" />
-            <Text style={[styles.lightText, { marginTop: 2 }]}>Account Type:</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <Text style={[styles.lightText, { marginTop: 2 }]}>County:</Text>
+                <InfoButtonCounty />
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <CountyBox county="Mecklenburg" />
+                <EditButton onPress={() => {}} height={45} />
+            </View> 
+            <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+                <Text style={[styles.lightText, { marginTop: 2 }]}>Account Type:</Text>
+                <InfoButtonAccount />  
+            </View>
             <TypeBox accountType="Member" />
+            <LocationBox district="8" region="Metrolina" />
 
         </View>
     );

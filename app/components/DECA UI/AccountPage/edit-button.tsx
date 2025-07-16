@@ -4,7 +4,7 @@ import {useFonts} from 'expo-font';
 
 export default function EditButton({ onPress, height }: { onPress: () => void, height: number }) {
     const [fontsLoaded] = useFonts({
-        'Figtree': require('../../assets/fonts/Figtree.ttf'),
+        'Figtree': require('../../../assets/fonts/Figtree.ttf'),
     });
 
     if (!fontsLoaded) {

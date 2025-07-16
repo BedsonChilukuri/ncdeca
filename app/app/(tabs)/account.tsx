@@ -1,13 +1,13 @@
 import React from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import ImageWithCircle from '@/components/DECA UI/profile-photo'; // Adjust the import path as necessary
+import ImageWithCircle from '@/components/DECA UI/AccountPage/profile-photo'; // Adjust the import path as necessary
 import Spacer from '@/components/DECA UI/Spacer';
 import { useFonts } from 'expo-font';
 import { Dimensions } from 'react-native';
 import Header from '@/components/DECA UI/Header'; // Adjust the import path as necessary
-import NameTag from '@/components/DECA UI/nametag'; // Adjust the import path as necessary
-import AccountInfo from '@/components/DECA UI/account-info'; // Adjust the import path as necessary
+import NameTag from '@/components/DECA UI/AccountPage/nametag'; // Adjust the import path as necessary
+import AccountInfo from '@/components/DECA UI/AccountPage/account-info'; // Adjust the import path as necessary
 
 export default function GradientBackground() {
 

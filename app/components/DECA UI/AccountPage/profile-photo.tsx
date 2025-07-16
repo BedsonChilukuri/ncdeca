@@ -10,13 +10,13 @@ export default function ProfilePhoto() {
 
     return (
         <ImageBackground
-        source={require('../../assets/images/nc_bg.png')}
+        source={require('../../../assets/images/nc_bg.png')}
         style={[styles.rectangle, { width: rectangleWidth, height: rectangleHeight }]}
         imageStyle={{ borderRadius: 20 }}
         >
         <View style={styles.circle}>
             <Image
-            source={require('../../assets/images/profile.jpeg')}
+            source={require('../../../assets/images/profile.jpeg')}
             style={[styles.circleImage, { width: circleWidth, height: circleHeight }]}
             />
         </View>

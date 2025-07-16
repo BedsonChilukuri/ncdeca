@@ -5,7 +5,7 @@ import {Dimensions} from 'react-native';
 export default function NameBox({ name }: { name: string }) {
     const {width, height} = Dimensions.get('window');
     const [fontsLoaded] = useFonts({
-        'Figtree': require('../../assets/fonts/Figtree.ttf'),
+        'Figtree': require('../../../assets/fonts/Figtree.ttf'),
     });
 
     if (!fontsLoaded) {

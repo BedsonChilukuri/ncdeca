@@ -8,7 +8,7 @@ export default function NameTag({ name } : { name: string}) {
   const nametagHeight = height * 0.056; // Adjust height as needed
 
     const [fontsLoaded] = useFonts({
-        'Figtree': require('../../assets/fonts/Figtree.ttf'),
+        'Figtree': require('../../../assets/fonts/Figtree.ttf'),
     });
 
     if (!fontsLoaded) {
