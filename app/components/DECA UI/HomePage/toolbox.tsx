@@ -5,7 +5,6 @@ import { FontAwesome5, FontAwesome } from '@expo/vector-icons';
 
 export default function Toolbox() {
   const { width, height } = Dimensions.get('window');
-  const nametagWidth = width * 0.92; // 90% of screen width
   const nametagHeight = height * 0.075; // Adjust height as needed
 
     const [fontsLoaded] = useFonts({
@@ -17,7 +16,7 @@ export default function Toolbox() {
     }
 
     return (
-        <View style={[styles.circle, { width: nametagWidth, height: nametagHeight, flexDirection: 'row' }]}>
+        <View style={[styles.circle, { width: '100%', height: nametagHeight, flexDirection: 'row' }]}>
            <FontAwesome5 name="crown" size={25} color="#00000" />
            <View style={{ width: width * 0.025 }} />
            <Text style={styles.nameText}>NC DECA Toolbox</Text>

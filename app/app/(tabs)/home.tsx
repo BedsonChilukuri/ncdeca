@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Text, TouchableOpacity, Image } from 'react-native';
+import { View, StyleSheet, Text, TouchableOpacity, Image, ScrollView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import ImageWithCircle from '@/components/DECA UI/AccountPage/profile-photo'; // Adjust the import path as necessary
 import Spacer from '@/components/DECA UI/Spacer';
@@ -13,6 +13,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StorageService } from '@/utils/storage';
 import Toolbox from '@/components/DECA UI/HomePage/toolbox'
 import BannerButton from '@/components/DECA UI/BannerButton'
+import WeeklySpotlightCard  from '@/components/DECA UI/HomePage/spotlight';
+import QuickLinks from '@/components/DECA UI/HomePage/quick-links'
 
 export default function GradientBackground() {
 
@@ -50,23 +52,23 @@ export default function GradientBackground() {
       </View>
       <LinearGradient
         colors={['rgba(0, 114, 206, 0.2)', '#F2F0EF']}
-        start={{ x: 0, y: -0.2 }}
+        start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
         style={styles.container}
       >
+      <ScrollView className="px-2">
         <View style={styles.list}>
-                                  <Image 
-              source={require('../../assets/images/nc_bg.png')}
-              style={[styles.image, { width: '95%', height: 200 }]}
-              resizeMode="cover" />
+          <WeeklySpotlightCard/>
             <Toolbox />
             <BannerButton imageSource={require("@/assets/images/state-board2.png")} title="Meet Your State Officers!" />
+            <QuickLinks />
             <View>
               <TouchableOpacity style={styles.resetButton} onPress={resetOnboarding}>
               <Text style={styles.resetButtonText}>Reset Onboarding (Test)</Text>
               </TouchableOpacity>
             </View>
         </View>
+        </ScrollView>
       </LinearGradient>
     </SafeAreaView>
   );
@@ -92,7 +94,7 @@ const styles = StyleSheet.create({
   },
   list: {
     width: '100%',
-    height: '100%',
+    flex: 1,
     justifyContent: 'flex-start',
     alignItems: 'center',
   },

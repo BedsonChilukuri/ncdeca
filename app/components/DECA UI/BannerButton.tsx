@@ -27,7 +27,7 @@ const { width } = Dimensions.get('window');
 
 const styles = StyleSheet.create({
   card: {
-    width: '90%',
+    width: '100%',
     alignSelf: 'center',
     backgroundColor: '#fff',
     borderRadius: 12,
