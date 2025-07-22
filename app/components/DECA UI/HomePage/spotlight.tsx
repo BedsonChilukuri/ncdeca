@@ -38,7 +38,7 @@ const WeeklySpotlightCard = () => {
 const styles = StyleSheet.create({
   card: {
     width: '100%',
-    aspectRatio: 12/9,
+    aspectRatio: 14/9,
     borderRadius: 16,
     overflow: 'hidden',
     backgroundColor: '#fff',

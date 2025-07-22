@@ -14,10 +14,13 @@ import { StorageService } from '@/utils/storage';
 import Toolbox from '@/components/DECA UI/HomePage/toolbox'
 import BannerButton from '@/components/DECA UI/BannerButton'
 import WeeklySpotlightCard  from '@/components/DECA UI/HomePage/spotlight';
-import QuickLinks from '@/components/DECA UI/HomePage/quick-links'
+import QuickLinks from '@/components/DECA UI/HomePage/quick-links';
+import OnboardingReset from '@/components/DECA UI/Onboarding';
+import LinkButton from '@/components/DECA UI/LinkButton';
+import LinkGrid from '@/components/DECA UI/LinkGrid';
 
 export default function GradientBackground() {
-
+    const testLink = "https://docs.google.com/spreadsheets/d/1tjD_A-gl3cBRFB8T-NGkbag7zXPpz5yV2NjsShwWlTU/pubhtml"
     const [fontsLoaded] = useFonts({
         'Figtree': require('../../assets/fonts/Figtree.ttf'),
     });
@@ -62,11 +65,9 @@ export default function GradientBackground() {
             <Toolbox />
             <BannerButton imageSource={require("@/assets/images/state-board2.png")} title="Meet Your State Officers!" />
             <QuickLinks />
-            <View>
-              <TouchableOpacity style={styles.resetButton} onPress={resetOnboarding}>
-              <Text style={styles.resetButtonText}>Reset Onboarding (Test)</Text>
-              </TouchableOpacity>
-            </View>
+            <Spacer />
+            <LinkGrid />
+            <OnboardingReset />
         </View>
         </ScrollView>
       </LinearGradient>
