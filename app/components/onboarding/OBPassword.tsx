@@ -1,3 +1,4 @@
+import { createUserAccount } from "@/api/user";
 import { useOnboarding } from "@/contexts/OnboardingContext";
 import { useState } from "react";
 import { Alert, TextInput, TouchableOpacity, View, Text, ActivityIndicator } from "react-native";
@@ -8,25 +9,11 @@ export default function OnboardingPasswordScreen() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
+  const [error, setError] = useState('');
 
   const isPasswordValid = password.length >= 8;
   const passwordsMatch = password === confirmPassword;
   const canProceed = isPasswordValid && passwordsMatch && password.length > 0;
-
-  const createUserAccount = async (userData: any, password: string) => {
-	// TODO: Replace with actual API call
-	return new Promise((resolve) => {
-	  setTimeout(() => {
-		console.log('Creating user account with:', {
-		  name: userData.name,
-		  county: userData.county,
-		  tags: userData.tags,
-		  password: '***hidden***'
-		});
-		resolve({ success: true, userId: 'user_123' });
-	  }, 2000);
-	});
-  };
 
   const handleComplete = async () => {
 	if (!canProceed) return;
@@ -34,8 +21,14 @@ export default function OnboardingPasswordScreen() {
 	setIsCreatingAccount(true);
 	try {
 	  // Create user account (API call placeholder)
-	  const result = await createUserAccount(userData, password);
+	  const result: any = await createUserAccount({ password, ...userData });
 	  console.log('Account creation result:', result);
+
+	  if(result.error) {
+		setError(result.error)
+		setIsCreatingAccount(false)
+		return
+	  }
 	  
 	  // Complete onboarding (password is not stored locally)
 	  await completeOnboarding({
@@ -79,6 +72,10 @@ export default function OnboardingPasswordScreen() {
 	  
 	  {confirmPassword.length > 0 && !passwordsMatch && (
 		<Text className="text-red-500 text-sm mb-2.5 text-center">Passwords don't match</Text>
+	  )}
+
+	  {error && (
+		<Text className="text-red-500 text-sm mb-2.5 text-center">{error}</Text>
 	  )}
 
 	  <TouchableOpacity

@@ -14,6 +14,15 @@ type Tag struct {
 	CreatedAt time.Time `json:"created_at" db:"created_at"`
 }
 
+// TagWithUserInfo represents a tag with information about whether a user has it
+type TagWithUserInfo struct {
+	ID         uuid.UUID `json:"id" db:"id"`
+	Name       string    `json:"name" db:"name"`
+	Color      string    `json:"color" db:"color"` // Hex color code without #
+	CreatedAt  time.Time `json:"created_at" db:"created_at"`
+	UserHasTag bool      `json:"user_has_tag" db:"user_has_tag"`
+}
+
 // Notification represents a notification in the system
 type Notification struct {
 	ID          uuid.UUID `json:"id" db:"id"`

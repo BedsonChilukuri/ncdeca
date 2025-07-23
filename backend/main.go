@@ -29,7 +29,8 @@ func main() {
 	// cors configuration
 	config := cors.DefaultConfig()
 	// we only need to allow another origin if we do a web dashboard on a seperate domain
-	config.AllowOrigins = nil //[]string{"https://ncdeca-api.bedson.tech"}
+	// config.AllowOrigins = []string{"https://ncdeca-api.bedson.tech"}
+	config.AllowAllOrigins = true
 	// config.AllowCredentials = true
 	router.Use(cors.New(config))
 
@@ -37,6 +38,7 @@ func main() {
 	routes.RegisterUserRoutes(router)
 	routes.RegisterAnalyticsRoutes(router)
 	routes.RegisterNotificationRoutes(router)
+	routes.RegisterTagRoutes(router)
 
 	router.Run()
 }

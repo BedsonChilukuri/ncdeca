@@ -1,27 +1,37 @@
+import { getAllAvailableTags, Tag } from "@/api/user";
 import { useOnboarding } from "@/contexts/OnboardingContext";
-import { useState } from "react";
-import { View, TouchableOpacity, Text } from "react-native";
-
-// Sample tags for users to choose from
-const AVAILABLE_TAGS = [
-  { name: 'Sports', color: '#FF6B6B' },
-  { name: 'Music', color: '#4ECDC4' },
-  { name: 'Art', color: '#45B7D1' },
-  { name: 'Science', color: '#96CEB4' },
-  { name: 'Technology', color: '#FFEAA7' },
-  { name: 'Reading', color: '#DDA0DD' },
-  { name: 'Gaming', color: '#98D8C8' },
-  { name: 'Photography', color: '#F7DC6F' },
-  { name: 'Cooking', color: '#BB8FCE' },
-  { name: 'Fitness', color: '#85C1E9' },
-];
+import { useEffect, useState } from "react";
+import { View, TouchableOpacity, Text, ActivityIndicator } from "react-native";
 
 // Step 3: Tags
 export default function OnboardingTagsScreen() {
   const { userData, goToNextStep, goToPreviousStep } = useOnboarding();
-  const [selectedTags, setSelectedTags] = useState<typeof AVAILABLE_TAGS>([]);
+  const [loading, setLoading] = useState(true);
+  const [availableTags, setAvailableTags] = useState<Tag[]>([]);
+  const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
 
-  const toggleTag = (tag: typeof AVAILABLE_TAGS[0]) => {
+  useEffect(() => {
+	let isActive = true;
+
+	const updateAvailableTags = async () => {
+		try {
+			setLoading(true)
+			const res = await getAllAvailableTags()
+			console.log(res)
+			if(isActive) setAvailableTags(res)
+		} catch(err) {
+			console.log(err)
+		} finally {
+			if(isActive) setLoading(false)
+		}
+	}
+
+	updateAvailableTags()
+
+	return () => { isActive = false }
+  }, []);
+
+  const toggleTag = (tag: Tag) => {
 	setSelectedTags(prev => {
 	  const isSelected = prev.some(t => t.name === tag.name);
 	  if (isSelected) {
@@ -35,7 +45,7 @@ export default function OnboardingTagsScreen() {
 
   const handleNext = () => {
 	if (selectedTags.length > 0) {
-	  goToNextStep({ tags: selectedTags });
+	  goToNextStep({ tags: selectedTags.map(tag => tag.id) });
 	}
   };
 
@@ -45,34 +55,41 @@ export default function OnboardingTagsScreen() {
 	  <Text className="text-base mb-5 text-center text-gray-600">Select up to 5 interests (at least 1 required)</Text>
 	  
 	  <View className="flex-row flex-wrap mb-5 justify-center">
-		{AVAILABLE_TAGS.map((tag, index) => {
-		  const isSelected = selectedTags.some(t => t.name === tag.name);
-		  return (
-			<TouchableOpacity
-			  key={index}
-			  className={`px-4 py-2 border-2 rounded-full m-1.5 ${
-				isSelected ? '' : 'bg-white'
-			  }`}
-			  style={{
-				borderColor: tag.color,
-				backgroundColor: isSelected ? tag.color : '#fff'
-			  }}
-			  onPress={() => toggleTag(tag)}
-			>
-			  <Text className={`text-sm font-medium ${
-				isSelected ? 'text-white font-semibold' : 'text-gray-800'
-			  }`}>
-				{tag.name}
-			  </Text>
-			</TouchableOpacity>
-		  );
-		})}
+		{loading ? (
+		  <View className="flex-1 justify-center items-center py-10">
+			<ActivityIndicator size="large" color="#3B82F6" />
+			<Text className="text-gray-500 mt-4 text-center">Loading tags...</Text>
+		  </View>
+		) : (
+		  availableTags.map((tag, index) => {
+			const isSelected = selectedTags.some(t => t.name === tag.name);
+			return (
+			  <TouchableOpacity
+				key={index}
+				className={`px-4 py-2 border-2 rounded-full m-1.5 ${
+				  isSelected ? '' : 'bg-white'
+				}`}
+				style={{
+				  borderColor: "#" + tag.color,
+				  backgroundColor: isSelected ? "#" + tag.color : '#fff'
+				}}
+				onPress={() => toggleTag(tag)}
+			  >
+				<Text className={`text-sm font-medium ${
+				  isSelected ? 'text-white font-semibold' : 'text-gray-800'
+				}`}>
+				  {tag.name}
+				</Text>
+			  </TouchableOpacity>
+			);
+		  })
+		)}
 	  </View>
 
 	  <TouchableOpacity
-		className={`p-4 rounded-lg mb-2.5 ${selectedTags.length === 0 ? 'bg-gray-400' : 'bg-blue-500'}`}
+		className={`p-4 rounded-lg mb-2.5 ${selectedTags.length === 0 || loading ? 'bg-gray-400' : 'bg-blue-500'}`}
 		onPress={handleNext}
-		disabled={selectedTags.length === 0}
+		disabled={selectedTags.length === 0 || loading}
 	  >
 		<Text className="text-white text-center text-base font-semibold">Next</Text>
 	  </TouchableOpacity>

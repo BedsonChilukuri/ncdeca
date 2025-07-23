@@ -1,25 +1,299 @@
-package main
+package routes
 
 import (
-	"context"
-	"log"
-	"os"
+	"net/http"
 
+	"github.com/bedsonchilukuri/ncdeca/database"
+	"github.com/bedsonchilukuri/ncdeca/middleware"
+	"github.com/bedsonchilukuri/ncdeca/utils"
 	"github.com/gin-gonic/gin"
-	"github.com/jackc/pgx/v4"
-	"your_module_path/routes"
+	"github.com/google/uuid"
 )
 
-func main() {
-	db, err := pgx.Connect(context.Background(), os.Getenv("DATABASE_URL"))
-	if err != nil {
-		log.Fatal("Unable to connect to DB:", err)
+// CreateUserRequest represents the request body for creating a user
+type CreateUserRequest struct {
+	Name     string `json:"name" binding:"required"`
+	County   string `json:"county" binding:"required"`
+	Password string `json:"password" binding:"required"`
+}
+
+// UpdateUserRequest represents the request body for updating a user
+type UpdateUserRequest struct {
+	Name   string      `json:"name" binding:"required"`
+	County string      `json:"county" binding:"required"`
+	TagIDs []uuid.UUID `json:"tag_ids"` // Optional array of tag UUIDs
+}
+
+// AuthenticateUserRequest represents the request body for user authentication
+type AuthenticateUserRequest struct {
+	UserID   uuid.UUID `json:"user_id" binding:"required"`
+	Password string    `json:"password" binding:"required"`
+}
+
+// ChangePasswordRequest represents the request body for changing a password
+type ChangePasswordRequest struct {
+	CurrentPassword string `json:"current_password" binding:"required"`
+	NewPassword     string `json:"new_password" binding:"required"`
+}
+
+// RefreshTokenRequest represents the request body for refreshing tokens
+type RefreshTokenRequest struct {
+	RefreshToken string `json:"refresh_token" binding:"required"`
+}
+
+// CreateUser creates a new user
+// POST /users
+func CreateUser(c *gin.Context) {
+	var req CreateUserRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
 	}
-	defer db.Close(context.Background())
 
-	r := gin.Default()
+	// Validate password strength
+	if err := utils.ValidatePasswordStrength(req.Password); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
 
-	routes.RegisterLinkRoutes(r, db)
+	user, err := database.CreateUser(req.Name, req.County, req.Password)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
+		return
+	}
 
-	r.Run(":8080")
+	c.JSON(http.StatusCreated, user)
+}
+
+// GetUser retrieves a user by ID with their tags
+// GET /users/:id
+func GetUser(c *gin.Context) {
+	userIDStr := c.Param("id")
+	userID, err := uuid.Parse(userIDStr)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+
+	user, err := database.GetUserWithTags(userID)
+	if err != nil {
+		if err.Error() == "user not found" {
+			c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get user"})
+		return
+	}
+
+	c.JSON(http.StatusOK, user)
+}
+
+// UpdateUser updates a user's information and tags
+// PUT /users/:id
+// Using PUT because we're replacing the entire user resource including tags
+func UpdateUser(c *gin.Context) {
+	userIDStr := c.Param("id")
+	userID, err := uuid.Parse(userIDStr)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+
+	var req UpdateUserRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	// Update user basic info
+	_, err = database.UpdateUser(userID, req.Name, req.County)
+	if err != nil {
+		if err.Error() == "user not found" {
+			c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update user"})
+		return
+	}
+
+	// Handle tags update - replace all tags (PUT semantics)
+	if req.TagIDs != nil {
+		// Remove all existing tags
+		if err := database.RemoveAllUserTags(userID); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update user tags"})
+			return
+		}
+
+		// Add new tags
+		for _, tagID := range req.TagIDs {
+			if err := database.AddTagToUser(userID, tagID); err != nil {
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to add tags to user"})
+				return
+			}
+		}
+	}
+
+	// Return updated user with tags
+	updatedUser, err := database.GetUserWithTags(userID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get updated user"})
+		return
+	}
+
+	c.JSON(http.StatusOK, updatedUser)
+}
+
+// DeleteUser deletes a user by ID
+// DELETE /users/:id
+func DeleteUser(c *gin.Context) {
+	userIDStr := c.Param("id")
+	userID, err := uuid.Parse(userIDStr)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+
+	err = database.DeleteUser(userID)
+	if err != nil {
+		if err.Error() == "user not found" {
+			c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete user"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "User deleted successfully"})
+}
+
+// AuthenticateUser verifies user credentials and returns JWT tokens
+// POST /auth/login
+func AuthenticateUser(c *gin.Context) {
+	var req AuthenticateUserRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	user, err := database.AuthenticateUser(req.UserID, req.Password)
+	if err != nil {
+		if err.Error() == "invalid credentials" || err.Error() == "user not found" {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Authentication failed"})
+		return
+	}
+
+	// Generate JWT token pair
+	tokenPair, err := utils.GenerateTokenPair(user.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate tokens"})
+		return
+	}
+
+	// Return tokens and user info (password_digest is excluded via json:"-" tag)
+	c.JSON(http.StatusOK, gin.H{
+		"message":       "Authentication successful",
+		"user":          user,
+		"access_token":  tokenPair.AccessToken,
+		"refresh_token": tokenPair.RefreshToken,
+		"expires_in":    tokenPair.ExpiresIn,
+	})
+}
+
+// ChangePassword updates a user's password
+// PUT /users/:id/password
+func ChangePassword(c *gin.Context) {
+	userIDStr := c.Param("id")
+	userID, err := uuid.Parse(userIDStr)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+
+	var req ChangePasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	// Validate new password strength
+	if err := utils.ValidatePasswordStrength(req.NewPassword); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	// Verify current password
+	_, err = database.AuthenticateUser(userID, req.CurrentPassword)
+	if err != nil {
+		if err.Error() == "invalid credentials" || err.Error() == "user not found" {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Current password is incorrect"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Password verification failed"})
+		return
+	}
+
+	// Update password
+	err = database.UpdateUserPassword(userID, req.NewPassword)
+	if err != nil {
+		if err.Error() == "user not found" {
+			c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update password"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Password updated successfully"})
+}
+
+// RefreshToken generates new tokens using a valid refresh token
+// POST /auth/refresh
+func RefreshToken(c *gin.Context) {
+	var req RefreshTokenRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	// Generate new token pair using refresh token
+	tokenPair, err := utils.RefreshAccessToken(req.RefreshToken)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid or expired refresh token"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"access_token":  tokenPair.AccessToken,
+		"refresh_token": tokenPair.RefreshToken,
+		"expires_in":    tokenPair.ExpiresIn,
+	})
+}
+
+// RegisterUserRoutes registers all user-related routes
+func RegisterUserRoutes(router *gin.Engine) {
+	// Public routes (no authentication required)
+	users := router.Group("/users")
+	{
+		users.POST("", CreateUser) // User registration is public
+	}
+
+	// Protected routes (require JWT authentication)
+	protectedUsers := router.Group("/users")
+	protectedUsers.Use(middleware.JWTAuth())
+	{
+		protectedUsers.GET("/:id", GetUser)
+		protectedUsers.PUT("/:id", UpdateUser)
+		protectedUsers.DELETE("/:id", DeleteUser)
+		protectedUsers.PUT("/:id/password", ChangePassword)
+	}
+
+	// Authentication routes (public)
+	auth := router.Group("/auth")
+	{
+		auth.POST("/login", AuthenticateUser)
+		auth.POST("/refresh", RefreshToken)
+	}
 }

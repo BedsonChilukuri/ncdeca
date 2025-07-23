@@ -10,9 +10,6 @@ import InfoButtonCounty from './infoCounty';
 import InfoButtonAccount from './infoAccount';
 
 export default function AccountInfo() {
-    const {width, height} = Dimensions.get('window');
-    const accountInfoWidth = width * 0.92; // 90% of screen width
-    const accountInfoHeight = height * 0.45; // Adjust height as needed
     const [fontsLoaded] = useFonts({
         'Figtree': require('../../../assets/fonts/Figtree.ttf'),
     });
@@ -22,7 +19,7 @@ export default function AccountInfo() {
     }
 
     return (
-        <View style={[styles.container, { width: accountInfoWidth, height: accountInfoHeight }]}>
+        <View className='w-[92%]' style={[styles.container]}>
             <Text style={styles.title}>Information: </Text>
             <Text style={styles.lightText}>Account Name:</Text>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -58,7 +55,6 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.3,
         shadowRadius: 4,
         elevation: 5,
-        width: '100%',
     },
     title: {
         fontSize: 24,

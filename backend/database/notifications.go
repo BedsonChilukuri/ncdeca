@@ -263,3 +263,45 @@ func DeleteNotification(notificationID uuid.UUID) error {
 
 	return nil
 }
+
+// GetAllTags retrieves all tags from the database
+func GetAllTags() ([]types.Tag, error) {
+	db := GetConnection()
+
+	var tags []types.Tag
+	query := `
+		SELECT id, name, color, created_at 
+		FROM tags 
+		ORDER BY name`
+
+	err := db.Select(&tags, query)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get tags: %w", err)
+	}
+
+	return tags, nil
+}
+
+// GetAllTagsWithUserInfo retrieves all tags with information about whether the user has each tag
+func GetAllTagsWithUserInfo(userID uuid.UUID) ([]types.TagWithUserInfo, error) {
+	db := GetConnection()
+
+	var tagsWithUserInfo []types.TagWithUserInfo
+	query := `
+		SELECT 
+			t.id, 
+			t.name, 
+			t.color, 
+			t.created_at,
+			CASE WHEN ut.user_id IS NOT NULL THEN true ELSE false END as user_has_tag
+		FROM tags t
+		LEFT JOIN user_tags ut ON t.id = ut.tag_id AND ut.user_id = $1
+		ORDER BY t.name`
+
+	err := db.Select(&tagsWithUserInfo, query, userID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get tags with user info: %w", err)
+	}
+
+	return tagsWithUserInfo, nil
+}

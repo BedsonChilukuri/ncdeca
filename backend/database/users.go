@@ -9,22 +9,9 @@ import (
 	"github.com/google/uuid"
 )
 
-// CreateUser creates a new user with first_name, last_name, county, member_type, and password
-func CreateUser(firstName, lastName, county, memberType, password string) (*types.User, error) {
+// CreateUser creates a new user with name, county, and password (member_type defaults to 'member')
+func CreateUser(name, county, password string) (*types.User, error) {
 	db := GetConnection()
-
-	// Validate member type
-	validMemberTypes := map[string]bool{
-		"member":         true,
-		"president":      true,
-		"candidate":      true,
-		"officer":        true,
-		"school_advisor": true,
-		"state_advisor":  true,
-	}
-	if !validMemberTypes[memberType] {
-		return nil, fmt.Errorf("invalid member type: must be one of member, president, candidate, officer, school_advisor, state_advisor")
-	}
 
 	// Hash the password
 	passwordHash, err := utils.HashPassword(password)
@@ -34,16 +21,15 @@ func CreateUser(firstName, lastName, county, memberType, password string) (*type
 
 	user := types.User{
 		ID:             uuid.New(),
-		FirstName:      firstName,
-		LastName:       lastName,
+		Name:           name,
 		County:         county,
-		MemberType:     memberType,
+		MemberType:     "member", // Hardcoded default
 		PasswordDigest: passwordHash,
 	}
 
 	query := `
-		INSERT INTO users (id, first_name, last_name, county, member_type, password_digest) 
-		VALUES (:id, :first_name, :last_name, :county, :member_type, :password_digest)
+		INSERT INTO users (id, name, county, member_type, password_digest) 
+		VALUES (:id, :name, :county, :member_type, :password_digest)
 		RETURNING created_at`
 
 	rows, err := db.NamedQuery(query, user)
@@ -67,7 +53,7 @@ func GetUserByID(userID uuid.UUID) (*types.User, error) {
 	db := GetConnection()
 
 	var user types.User
-	query := `SELECT id, first_name, last_name, county, member_type, password_digest, created_at FROM users WHERE id = $1`
+	query := `SELECT id, name, county, member_type, password_digest, created_at FROM users WHERE id = $1`
 
 	err := db.Get(&user, query, userID)
 	if err != nil {
@@ -127,31 +113,18 @@ func UpdateUserPassword(userID uuid.UUID, newPassword string) error {
 	return nil
 }
 
-// UpdateUser updates a user's basic information (not password)
-func UpdateUser(userID uuid.UUID, firstName, lastName, county, memberType string) (*types.User, error) {
+// UpdateUser updates a user's basic information (not password or member_type)
+func UpdateUser(userID uuid.UUID, name, county string) (*types.User, error) {
 	db := GetConnection()
-
-	// Validate member type
-	validMemberTypes := map[string]bool{
-		"member":         true,
-		"president":      true,
-		"candidate":      true,
-		"officer":        true,
-		"school_advisor": true,
-		"state_advisor":  true,
-	}
-	if !validMemberTypes[memberType] {
-		return nil, fmt.Errorf("invalid member type: must be one of member, president, candidate, officer, school_advisor, state_advisor")
-	}
 
 	query := `
 		UPDATE users 
-		SET first_name = $2, last_name = $3, county = $4, member_type = $5
+		SET name = $2, county = $3
 		WHERE id = $1
-		RETURNING id, first_name, last_name, county, member_type, password_digest, created_at`
+		RETURNING id, name, county, member_type, password_digest, created_at`
 
 	var user types.User
-	err := db.Get(&user, query, userID, firstName, lastName, county, memberType)
+	err := db.Get(&user, query, userID, name, county)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, fmt.Errorf("user not found")
