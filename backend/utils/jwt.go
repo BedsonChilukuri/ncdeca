@@ -17,7 +17,7 @@ const (
 
 // Token durations
 const (
-	AccessTokenDuration  = 15 * time.Minute   // Short-lived
+	AccessTokenDuration  = 15 * time.Minute    // Short-lived
 	RefreshTokenDuration = 14 * 24 * time.Hour // 14 days
 )
 
