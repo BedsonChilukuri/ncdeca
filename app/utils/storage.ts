@@ -6,6 +6,7 @@ export interface OnboardingData {
   userData?: {
     name?: string;
     county?: string;
+    memberType?: string;
 	tags?: {
 		id: string;
 		name: string;
@@ -19,6 +20,7 @@ export interface AuthData {
   accessToken: string;
   refreshToken: string;
   expiresIn?: number;
+  expiresAt?: number; // Timestamp when token expires
 }
 
 const ONBOARDING_KEY = 'onboarding_data';
@@ -89,7 +91,12 @@ export const StorageService = {
   // Save authentication data
   async saveAuthData(authData: AuthData): Promise<void> {
     try {
-      await AsyncStorage.setItem(AUTH_KEY, JSON.stringify(authData));
+      // Calculate expiration timestamp if expiresIn is provided
+      const authDataWithExpiration = {
+        ...authData,
+        expiresAt: authData.expiresIn ? Date.now() + (authData.expiresIn * 1000) : undefined
+      };
+      await AsyncStorage.setItem(AUTH_KEY, JSON.stringify(authDataWithExpiration));
     } catch (error) {
       console.error('Error saving auth data:', error);
     }
@@ -119,10 +126,32 @@ export const StorageService = {
   async isAuthenticated(): Promise<boolean> {
     try {
       const authData = await this.getAuthData();
-      return authData?.accessToken ? true : false;
+      if (!authData?.accessToken) return false;
+      
+      // Check if token is expired
+      if (authData.expiresAt && Date.now() >= authData.expiresAt) {
+        return false;
+      }
+      
+      return true;
     } catch (error) {
       console.error('Error checking authentication:', error);
       return false;
+    }
+  },
+
+  // Check if access token is expired or will expire soon (within 1 minute)
+  async isTokenExpired(): Promise<boolean> {
+    try {
+      const authData = await this.getAuthData();
+      if (!authData?.expiresAt) return false;
+      
+      // Consider token expired if it expires within 1 minute
+      const bufferTime = 60 * 1000; // 1 minute in milliseconds
+      return Date.now() >= (authData.expiresAt - bufferTime);
+    } catch (error) {
+      console.error('Error checking token expiration:', error);
+      return true; // Assume expired on error
     }
   },
 

@@ -1,12 +1,8 @@
 import React from "react";
-import { View, StyleSheet, Dimensions, Text } from "react-native";
+import { View, StyleSheet, Text } from "react-native";
 import { useFonts } from "expo-font";
 
 export default function NameTag({ name }: { name: string }) {
-  const { width, height } = Dimensions.get("window");
-  const nametagWidth = width * 0.92; // 90% of screen width
-  const nametagHeight = height * 0.056; // Adjust height as needed
-
   const [fontsLoaded] = useFonts({
     Figtree: require("../../../assets/fonts/Figtree.ttf"),
   });
@@ -16,9 +12,7 @@ export default function NameTag({ name }: { name: string }) {
   }
 
   return (
-    <View
-      style={[styles.circle, { width: nametagWidth, height: nametagHeight }]}
-    >
+    <View style={[styles.circle]} className="w-[92%] h-16">
       <Text style={styles.nameText}>{name}</Text>
     </View>
   );

@@ -1,14 +1,19 @@
 import React from "react";
-import { View, StyleSheet, Text, Alert, TouchableOpacity } from "react-native";
+import {
+  View,
+  StyleSheet,
+  Text,
+  Alert,
+  TouchableOpacity,
+  ScrollView,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import ImageWithCircle from "@/components/DECA UI/AccountPage/profile-photo"; // Adjust the import path as necessary
-
-import NameTag from "@/components/DECA UI/AccountPage/nametag"; // Adjust the import path as necessary
 import AccountInfo from "@/components/DECA UI/AccountPage/account-info"; // Adjust the import path as necessary
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StorageService } from "@/utils/storage";
 import { useRouter } from "expo-router";
 import { IconSymbol } from "@/components/ui/IconSymbol";
+import { Image } from "expo-image";
 
 export default function GradientBackground() {
   const router = useRouter();
@@ -24,6 +29,7 @@ export default function GradientBackground() {
           style: "destructive",
           onPress: async () => {
             await StorageService.resetOnboarding();
+            await StorageService.clearAuthData(); // Clear authentication data as well
             router.replace("/onboarding" as any);
           },
         },
@@ -42,29 +48,38 @@ export default function GradientBackground() {
         end={{ x: 0, y: 1 }}
         style={styles.container}
       >
-        <View style={styles.list}>
-          {/* <Spacer height={spacerHeight} />
-            <View style={styles.header}>
-                <Header title="Account" />
-            </View> */}
-          <ImageWithCircle />
-          <NameTag name="Ved Modak" />
-          <AccountInfo />
-          <View
-            className="bg-white w-[92%] mt-2"
-            style={styles.settingsContainer}
-          >
-            <View>
-              <TouchableOpacity
-                className="flex-row justify-between items-center"
-                onPress={resetOnboarding}
-              >
-                <Text className="text-stone-900 text-lg">Reset App Data</Text>
-                <IconSymbol name={"chevron.right"} color={"#1c1917"} />
-              </TouchableOpacity>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+        >
+          <View style={styles.list}>
+            <Image
+              source={require("@/assets/images/nc_bg.png")}
+              style={{
+                width: "92%",
+                height: 200,
+                borderRadius: 20,
+                marginBottom: 10,
+              }}
+              contentFit="cover"
+            />
+            <AccountInfo />
+            <View
+              className="bg-white w-[92%] mt-2"
+              style={styles.settingsContainer}
+            >
+              <View>
+                <TouchableOpacity
+                  className="flex-row justify-between items-center"
+                  onPress={resetOnboarding}
+                >
+                  <Text className="text-stone-900 text-lg">Reset App Data</Text>
+                  <IconSymbol name={"chevron.right"} color={"#1c1917"} />
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
-        </View>
+        </ScrollView>
       </LinearGradient>
     </SafeAreaView>
   );
@@ -77,12 +92,26 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "flex-start",
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
     paddingTop: 20,
+    paddingBottom: 30, // Add bottom padding for better spacing
   },
   settingsContainer: {
     padding: 16,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  userDataContainer: {
     backgroundColor: "#FFFFFF",
     borderRadius: 12,
     shadowColor: "#000000",
@@ -100,9 +129,9 @@ const styles = StyleSheet.create({
   },
   list: {
     width: "100%",
-    height: "100%",
     justifyContent: "flex-start",
     alignItems: "center",
+    marginBottom: 30,
   },
   header: {
     width: "100%",

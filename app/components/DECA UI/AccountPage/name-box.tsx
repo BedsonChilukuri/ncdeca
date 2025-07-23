@@ -19,7 +19,7 @@ export default function NameBox({ name }: { name: string }) {
 
 const styles = StyleSheet.create({
   container: {
-    width: "80%",
+    width: "100%",
     padding: 8,
     paddingVertical: 12,
     marginBottom: 10,

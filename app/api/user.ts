@@ -1,6 +1,75 @@
 import * as API from "@/api"
 import { StorageService } from "@/utils/storage"
 
+// Token refresh functionality
+export async function refreshAccessToken(): Promise<boolean> {
+	try {
+		// Get current auth data
+		const authData = await StorageService.getAuthData();
+		if (!authData?.refreshToken) {
+			throw new Error("No refresh token available");
+		}
+
+		// Call refresh endpoint
+		const response = await fetch(API.default.baseUrl + "/auth/refresh", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json"
+			},
+			body: JSON.stringify({
+				refresh_token: authData.refreshToken
+			})
+		});
+
+		if (!response.ok) {
+			throw new Error("Failed to refresh token");
+		}
+
+		const tokenData = await response.json();
+		
+		// Update stored auth data with new tokens
+		const newAuthData = {
+			userId: authData.userId,
+			accessToken: tokenData.access_token,
+			refreshToken: tokenData.refresh_token || authData.refreshToken, // Use new refresh token if provided, otherwise keep existing
+			expiresIn: tokenData.expires_in
+		};
+
+		await StorageService.saveAuthData(newAuthData);
+		return true;
+
+	} catch (error) {
+		console.error('Error refreshing access token:', error);
+		// Clear auth data if refresh fails
+		await StorageService.clearAuthData();
+		return false;
+	}
+}
+
+// Helper function to ensure valid authentication before API calls
+export async function ensureValidToken(): Promise<string | null> {
+	try {
+		// Check if token is expired or will expire soon
+		const isExpired = await StorageService.isTokenExpired();
+		
+		if (isExpired) {
+			// Try to refresh the token
+			const refreshSuccess = await refreshAccessToken();
+			if (!refreshSuccess) {
+				return null; // Token refresh failed
+			}
+		}
+
+		// Get current auth data (either existing valid token or newly refreshed)
+		const authData = await StorageService.getAuthData();
+		return authData?.accessToken || null;
+
+	} catch (error) {
+		console.error('Error ensuring valid token:', error);
+		return null;
+	}
+}
+
 export interface UserAccountCreationData {
 	name: string; 
 	county: string; 
@@ -27,7 +96,7 @@ export interface User {
 	id: string;
 	name: string;
 	county: string;
-	memberType: string;
+	member_type: string;
 	tags: Tag[];
 	created_at: string;
 }
@@ -130,9 +199,9 @@ export async function getAllAvailableTags(): Promise<Tag[]> {
 
 export async function getTagsWithUserState(): Promise<TagWithUserState[]> {
 	try {
-		// Check if user is authenticated
-		const authData = await StorageService.getAuthData();
-		if (!authData?.accessToken) {
+		// Check if user is authenticated and ensure valid token
+		const accessToken = await ensureValidToken();
+		if (!accessToken) {
 			// If not authenticated, return all tags with isActive: false
 			const allTags = await getAllAvailableTags();
 			return allTags.map(tag => ({
@@ -144,11 +213,17 @@ export async function getTagsWithUserState(): Promise<TagWithUserState[]> {
 		// Fetch all available tags
 		const allTags = await getAllAvailableTags();
 		
+		// Get user ID
+		const authData = await StorageService.getAuthData();
+		if (!authData?.userId) {
+			throw new Error("User ID not found");
+		}
+		
 		// Fetch user's current tags
 		const userResponse = await fetch(API.default.baseUrl + "/users/" + authData.userId, {
 			method: "GET",
 			headers: {
-				"Authorization": `Bearer ${authData.accessToken}`,
+				"Authorization": `Bearer ${accessToken}`,
 				"Content-Type": "application/json"
 			}
 		});
@@ -184,17 +259,23 @@ export async function getTagsWithUserState(): Promise<TagWithUserState[]> {
 
 export async function updateUserTags(tagIds: string[]): Promise<User | null> {
 	try {
-		// Get authentication data
-		const authData = await StorageService.getAuthData();
-		if (!authData?.accessToken) {
+		// Ensure valid authentication token
+		const accessToken = await ensureValidToken();
+		if (!accessToken) {
 			throw new Error("User not authenticated");
+		}
+
+		// Get user ID
+		const authData = await StorageService.getAuthData();
+		if (!authData?.userId) {
+			throw new Error("User ID not found");
 		}
 
 		// Get current user data to preserve other fields
 		const userResponse = await fetch(API.default.baseUrl + "/users/" + authData.userId, {
 			method: "GET",
 			headers: {
-				"Authorization": `Bearer ${authData.accessToken}`,
+				"Authorization": `Bearer ${accessToken}`,
 				"Content-Type": "application/json"
 			}
 		});
@@ -209,7 +290,7 @@ export async function updateUserTags(tagIds: string[]): Promise<User | null> {
 		const updateResponse = await fetch(API.default.baseUrl + "/users/" + authData.userId, {
 			method: "PUT",
 			headers: {
-				"Authorization": `Bearer ${authData.accessToken}`,
+				"Authorization": `Bearer ${accessToken}`,
 				"Content-Type": "application/json"
 			},
 			body: JSON.stringify({
@@ -228,6 +309,100 @@ export async function updateUserTags(tagIds: string[]): Promise<User | null> {
 
 	} catch (error) {
 		console.error('Error updating user tags:', error);
+		return null;
+	}
+}
+
+export async function getCurrentUser(): Promise<User | null> {
+	try {
+		// Ensure valid authentication token
+		const accessToken = await ensureValidToken();
+		if (!accessToken) {
+			throw new Error("User not authenticated");
+		}
+
+		// Get user ID
+		const authData = await StorageService.getAuthData();
+		if (!authData?.userId) {
+			throw new Error("User ID not found");
+		}
+
+		// Fetch current user data
+		const userResponse = await fetch(API.default.baseUrl + "/users/" + authData.userId, {
+			method: "GET",
+			headers: {
+				"Authorization": `Bearer ${accessToken}`,
+				"Content-Type": "application/json"
+			}
+		});
+
+		if (!userResponse.ok) {
+			throw new Error("Failed to fetch user data");
+		}
+
+		const userData = await userResponse.json();
+		return userData;
+	} catch (error) {
+		console.error('Error fetching current user:', error);
+		return null;
+	}
+}
+
+export async function updateCurrentUser(name: string, county: string): Promise<User | null> {
+	try {
+		// Ensure valid authentication token
+		const accessToken = await ensureValidToken();
+		if (!accessToken) {
+			throw new Error("User not authenticated");
+		}
+
+		// Get current user data to preserve tags
+		const currentUser = await getCurrentUser();
+		if (!currentUser) {
+			throw new Error("Failed to get current user data");
+		}
+
+		// Get user ID
+		const authData = await StorageService.getAuthData();
+		if (!authData?.userId) {
+			throw new Error("User ID not found");
+		}
+
+		// Extract tag IDs from current user's tags
+		const tagIds = currentUser.tags.map(tag => tag.id);
+
+		// Update user with new information
+		const updateResponse = await fetch(API.default.baseUrl + "/users/" + authData.userId, {
+			method: "PUT",
+			headers: {
+				"Authorization": `Bearer ${accessToken}`,
+				"Content-Type": "application/json"
+			},
+			body: JSON.stringify({
+				name: name,
+				county: county,
+				tag_ids: tagIds
+			})
+		});
+
+		if (!updateResponse.ok) {
+			throw new Error("Failed to update user");
+		}
+
+		const updatedUser = await updateResponse.json();
+		
+		// Update local storage with new user data
+		await StorageService.updateOnboardingStep(0, {
+			name: updatedUser.name,
+			county: updatedUser.county,
+			memberType: updatedUser.memberType,
+			tags: updatedUser.tags
+		});
+
+		return updatedUser;
+
+	} catch (error) {
+		console.error('Error updating current user:', error);
 		return null;
 	}
 }

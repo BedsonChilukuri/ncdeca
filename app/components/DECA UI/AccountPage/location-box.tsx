@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   location: {
-    fontSize: 32,
+    fontSize: 25,
     fontWeight: "bold",
     fontFamily: "Figtree",
     color: "#000000",
