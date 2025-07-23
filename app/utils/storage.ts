@@ -14,7 +14,15 @@ export interface OnboardingData {
   };
 }
 
+export interface AuthData {
+  userId: string;
+  accessToken: string;
+  refreshToken: string;
+  expiresIn?: number;
+}
+
 const ONBOARDING_KEY = 'onboarding_data';
+const AUTH_KEY = 'auth_data';
 
 export const StorageService = {
   // Get onboarding data
@@ -73,6 +81,59 @@ export const StorageService = {
       await AsyncStorage.removeItem(ONBOARDING_KEY);
     } catch (error) {
       console.error('Error resetting onboarding:', error);
+    }
+  },
+
+  // Authentication Storage Methods
+  
+  // Save authentication data
+  async saveAuthData(authData: AuthData): Promise<void> {
+    try {
+      await AsyncStorage.setItem(AUTH_KEY, JSON.stringify(authData));
+    } catch (error) {
+      console.error('Error saving auth data:', error);
+    }
+  },
+
+  // Get authentication data
+  async getAuthData(): Promise<AuthData | null> {
+    try {
+      const data = await AsyncStorage.getItem(AUTH_KEY);
+      return data ? JSON.parse(data) : null;
+    } catch (error) {
+      console.error('Error getting auth data:', error);
+      return null;
+    }
+  },
+
+  // Clear authentication data (logout)
+  async clearAuthData(): Promise<void> {
+    try {
+      await AsyncStorage.removeItem(AUTH_KEY);
+    } catch (error) {
+      console.error('Error clearing auth data:', error);
+    }
+  },
+
+  // Check if user is authenticated
+  async isAuthenticated(): Promise<boolean> {
+    try {
+      const authData = await this.getAuthData();
+      return authData?.accessToken ? true : false;
+    } catch (error) {
+      console.error('Error checking authentication:', error);
+      return false;
+    }
+  },
+
+  // Get current user ID
+  async getCurrentUserId(): Promise<string | null> {
+    try {
+      const authData = await this.getAuthData();
+      return authData?.userId || null;
+    } catch (error) {
+      console.error('Error getting current user ID:', error);
+      return null;
     }
   },
 };

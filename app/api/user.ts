@@ -1,4 +1,5 @@
 import * as API from "@/api"
+import { StorageService } from "@/utils/storage"
 
 export interface UserAccountCreationData {
 	name: string; 
@@ -14,6 +15,14 @@ export interface Tag {
 	created_at: string;
 }
 
+export interface TagWithUserState {
+	id: string;
+	name: string;
+	color: string;
+	created_at: string;
+	isActive: boolean;
+}
+
 export interface User {
 	id: string;
 	name: string;
@@ -23,7 +32,17 @@ export interface User {
 	created_at: string;
 }
 
-export async function createUserAccount(data: UserAccountCreationData): Promise<User> {
+export interface CreateAccountResult {
+	user: User;
+	authData: {
+		userId: string;
+		accessToken: string;
+		refreshToken: string;
+		expiresIn: number;
+	};
+}
+
+export async function createUserAccount(data: UserAccountCreationData): Promise<CreateAccountResult> {
 	// Step 1: Create the user account
 	const user = await fetch(API.default.baseUrl + "/users", {
 		method: "POST",
@@ -87,7 +106,16 @@ export async function createUserAccount(data: UserAccountCreationData): Promise<
 	if(!updatedUser) throw "failed to update user tags"
 	if(updatedUser.error) throw updatedUser.error
 
-	return updatedUser
+	// Return both user data and authentication data
+	return {
+		user: updatedUser,
+		authData: {
+			userId: user.id,
+			accessToken: authResponse.access_token,
+			refreshToken: authResponse.refresh_token,
+			expiresIn: authResponse.expires_in
+		}
+	}
 }
 
 export async function getAllAvailableTags(): Promise<Tag[]> {
@@ -98,4 +126,108 @@ export async function getAllAvailableTags(): Promise<Tag[]> {
 			console.log(err)
 			return []
 		})
+}
+
+export async function getTagsWithUserState(): Promise<TagWithUserState[]> {
+	try {
+		// Check if user is authenticated
+		const authData = await StorageService.getAuthData();
+		if (!authData?.accessToken) {
+			// If not authenticated, return all tags with isActive: false
+			const allTags = await getAllAvailableTags();
+			return allTags.map(tag => ({
+				...tag,
+				isActive: false
+			}));
+		}
+
+		// Fetch all available tags
+		const allTags = await getAllAvailableTags();
+		
+		// Fetch user's current tags
+		const userResponse = await fetch(API.default.baseUrl + "/users/" + authData.userId, {
+			method: "GET",
+			headers: {
+				"Authorization": `Bearer ${authData.accessToken}`,
+				"Content-Type": "application/json"
+			}
+		});
+
+		if (!userResponse.ok) {
+			throw new Error("Failed to fetch user data");
+		}
+
+		const userData = await userResponse.json();
+		const userTags = userData.tags || [];
+
+		// Create a Set of user's tag IDs for efficient lookup
+		const userTagIds = new Set(userTags.map((tag: Tag) => tag.id));
+
+		// Map all tags with their active state
+		const tagsWithState: TagWithUserState[] = allTags.map(tag => ({
+			...tag,
+			isActive: userTagIds.has(tag.id)
+		}));
+
+		return tagsWithState;
+
+	} catch (error) {
+		console.error('Error fetching tags with user state:', error);
+		// Fallback: return all tags with isActive: false
+		const allTags = await getAllAvailableTags();
+		return allTags.map(tag => ({
+			...tag,
+			isActive: false
+		}));
+	}
+}
+
+export async function updateUserTags(tagIds: string[]): Promise<User | null> {
+	try {
+		// Get authentication data
+		const authData = await StorageService.getAuthData();
+		if (!authData?.accessToken) {
+			throw new Error("User not authenticated");
+		}
+
+		// Get current user data to preserve other fields
+		const userResponse = await fetch(API.default.baseUrl + "/users/" + authData.userId, {
+			method: "GET",
+			headers: {
+				"Authorization": `Bearer ${authData.accessToken}`,
+				"Content-Type": "application/json"
+			}
+		});
+
+		if (!userResponse.ok) {
+			throw new Error("Failed to fetch user data");
+		}
+
+		const userData = await userResponse.json();
+
+		// Update user with new tag IDs
+		const updateResponse = await fetch(API.default.baseUrl + "/users/" + authData.userId, {
+			method: "PUT",
+			headers: {
+				"Authorization": `Bearer ${authData.accessToken}`,
+				"Content-Type": "application/json"
+			},
+			body: JSON.stringify({
+				name: userData.name,
+				county: userData.county,
+				tag_ids: tagIds
+			})
+		});
+
+		if (!updateResponse.ok) {
+			throw new Error("Failed to update user tags");
+		}
+
+		const updatedUser = await updateResponse.json();
+		return updatedUser;
+
+	} catch (error) {
+		console.error('Error updating user tags:', error);
+		return null;
+	}
 }

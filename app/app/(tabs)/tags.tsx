@@ -1,93 +1,88 @@
+import { getTagsWithUserState, updateUserTags, TagWithUserState } from "@/api/user";
 import { LinearGradient } from "expo-linear-gradient";
 import * as React from "react";
-import { ScrollView, Switch, Text, TextInput, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ScrollView, Switch, Text, TextInput, View, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-// TypeScript type for tags
-type Tag = {
-    id: string;
-    name: string;
-    description: string;
-    color: string;
-};
-
 export default function Tags() {
-    const [searchQuery, setSearchQuery] = React.useState("");
-    const [enabledTags, setEnabledTags] = React.useState<string[]>([]);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [updating, setUpdating] = useState(false);
+    const [tagsWithState, setTagsWithState] = useState<TagWithUserState[]>([]);
 
-    // Sample tag data
-    const allTags: Tag[] = [
-        {
-            id: "1",
-            name: "ICDC",
-            description: "International Career Development Conference related announcements and updates",
-            color: "bg-green-500"
-        },
-        {
-            id: "2",
-            name: "Advisor",
-            description: "Important information and resources specifically for chapter advisors",
-            color: "bg-purple-500"
-        },
-        {
-            id: "3",
-            name: "Officer",
-            description: "Leadership updates and officer-specific communications",
-            color: "bg-red-500"
-        },
-        {
-            id: "4",
-            name: "Competition",
-            description: "Event schedules, competition rules, and performance updates",
-            color: "bg-blue-500"
-        },
-        {
-            id: "5",
-            name: "Membership",
-            description: "Dues reminders, membership benefits, and enrollment information",
-            color: "bg-yellow-500"
-        },
-        {
-            id: "6",
-            name: "Events",
-            description: "Upcoming meetings, social events, and chapter activities",
-            color: "bg-indigo-500"
-        },
-        {
-            id: "7",
-            name: "Fundraising",
-            description: "Fundraising opportunities and campaign updates for your chapter",
-            color: "bg-pink-500"
-        },
-        {
-            id: "8",
-            name: "Scholarships",
-            description: "Scholarship opportunities, deadlines, and application information",
-            color: "bg-teal-500"
+    useEffect(() => {
+        let isActive = true;
+    
+        const loadTagsWithState = async () => {
+            try {
+                setLoading(true)
+                const res = await getTagsWithUserState()
+                console.log('Tags with user state:', res)
+                if(isActive) setTagsWithState(res)
+            } catch(err) {
+                console.log('Error loading tags:', err)
+            } finally {
+                if(isActive) setLoading(false)
+            }
         }
-    ];
+    
+        loadTagsWithState()
+    
+        return () => { isActive = false }
+      }, []);
 
     // Filter tags based on search query
     const filteredTags = React.useMemo(() => {
-        if (!searchQuery.trim()) return allTags;
+        if (!searchQuery.trim()) return tagsWithState;
         
-        return allTags.filter(tag => 
-            tag.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            tag.description.toLowerCase().includes(searchQuery.toLowerCase())
+        return tagsWithState.filter((tag: TagWithUserState) => 
+            tag.name.toLowerCase().includes(searchQuery.toLowerCase())
         );
-    }, [searchQuery, allTags]);
+    }, [searchQuery, tagsWithState]);
 
     // Toggle tag enabled/disabled
-    const toggleTag = (tagId: string) => {
-        setEnabledTags(prev => 
-            prev.includes(tagId)
-                ? prev.filter(id => id !== tagId)
-                : [...prev, tagId]
-        );
+    const toggleTag = async (tagId: string) => {
+        if (updating) return; // Prevent multiple simultaneous updates
+        
+        setUpdating(true);
+        try {
+            // Optimistically update the UI
+            const updatedTags = tagsWithState.map(tag => 
+                tag.id === tagId ? { ...tag, isActive: !tag.isActive } : tag
+            );
+            setTagsWithState(updatedTags);
+
+            // Get all active tag IDs after the toggle
+            const activeTagIds = updatedTags
+                .filter(tag => tag.isActive)
+                .map(tag => tag.id);
+
+            // Update on the server
+            const result = await updateUserTags(activeTagIds);
+            
+            if (!result) {
+                // If server update failed, revert the optimistic update
+                console.error('Failed to update tags on server');
+                setTagsWithState(tagsWithState); // Revert to previous state
+            }
+        } catch (error) {
+            console.error('Error toggling tag:', error);
+            // Revert optimistic update on error
+            setTagsWithState(tagsWithState);
+        } finally {
+            setUpdating(false);
+        }
     };
 
     // Check if tag is enabled
-    const isTagEnabled = (tagId: string) => enabledTags.includes(tagId);
+    const isTagEnabled = (tagId: string) => {
+        const tag = tagsWithState.find(t => t.id === tagId);
+        return tag?.isActive || false;
+    };
+
+    // Get count of active tags
+    const activeTagsCount = tagsWithState.filter(tag => tag.isActive).length;
 
     return (
         <SafeAreaView className="flex-1 bg-white">
@@ -117,31 +112,40 @@ export default function Tags() {
                 {/* Tags List */}
                 <ScrollView className="flex-1 px-4">
                     <View className="gap-y-3 pb-6">
-                        {filteredTags.length > 0 ? (
+                        {loading ? (
+                            <View className="flex-1 justify-center items-center py-20">
+                                <ActivityIndicator size="large" color="#0072ce" />
+                                <Text className="text-gray-500 mt-4 text-center">Loading tags...</Text>
+                            </View>
+                        ) : filteredTags.length > 0 ? (
                             filteredTags.map((tag) => (
                                 <View 
                                     key={tag.id}
                                     className="bg-white rounded-xl p-4 shadow-lg mx-2"
                                 >
-                                    <View className="flex-row items-center gap-x-3">
+                                    <View className="flex-row justify-between items-center gap-x-3">
                                         {/* Tag Pill */}
-                                        <View className={`${tag.color} px-4 py-2 rounded-full`}>
+                                        <View 
+                                            className="px-4 py-2 rounded-full"
+                                            style={{ backgroundColor: `#${tag.color}` }}
+                                        >
                                             <Text className="text-white text-sm font-semibold">
                                                 {tag.name}
                                             </Text>
                                         </View>
                                         
                                         {/* Tag Description */}
-                                        <View className="flex-1">
+                                        {/* <View className="flex-1">
                                             <Text className="text-gray-700 text-sm leading-5">
                                                 {tag.description}
                                             </Text>
-                                        </View>
+                                        </View> */}
                                         
                                         {/* Toggle Switch */}
                                         <Switch
                                             value={isTagEnabled(tag.id)}
                                             onValueChange={() => toggleTag(tag.id)}
+                                            disabled={updating}
                                             trackColor={{ 
                                                 false: '#E5E7EB', 
                                                 true: '#0072ce' 
@@ -163,10 +167,10 @@ export default function Tags() {
                 </ScrollView>
 
                 {/* Summary Footer */}
-                {enabledTags.length > 0 && (
+                {activeTagsCount > 0 && (
                     <View className="px-4 py-3 bg-white/80 border-t border-gray-200">
                         <Text className="text-center text-gray-600 text-sm">
-                            {enabledTags.length} tag{enabledTags.length !== 1 ? 's' : ''} enabled
+                            {activeTagsCount} tag{activeTagsCount !== 1 ? 's' : ''} enabled
                         </Text>
                     </View>
                 )}

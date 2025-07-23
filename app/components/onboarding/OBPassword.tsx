@@ -1,5 +1,6 @@
 import { createUserAccount } from "@/api/user";
 import { useOnboarding } from "@/contexts/OnboardingContext";
+import { StorageService } from "@/utils/storage";
 import { useState } from "react";
 import { Alert, TextInput, TouchableOpacity, View, Text, ActivityIndicator } from "react-native";
 
@@ -19,25 +20,25 @@ export default function OnboardingPasswordScreen() {
 	if (!canProceed) return;
 	
 	setIsCreatingAccount(true);
+	setError(''); // Clear any previous errors
+	
 	try {
-	  // Create user account (API call placeholder)
-	  const result: any = await createUserAccount({ password, ...userData });
+	  // Create user account and get authentication data
+	  const result = await createUserAccount({ password, ...userData });
 	  console.log('Account creation result:', result);
 
-	  if(result.error) {
-		setError(result.error)
-		setIsCreatingAccount(false)
-		return
-	  }
+	  // Store authentication data
+	  await StorageService.saveAuthData(result.authData);
+	  console.log('Authentication data stored successfully');
 	  
 	  // Complete onboarding (password is not stored locally)
 	  await completeOnboarding({
-		// Don't store password locally
-		accountCreated: true
+		accountCreated: true,
+		userId: result.authData.userId
 	  });
 	} catch (error) {
 	  console.error('Error creating account:', error);
-	  Alert.alert('Error', 'Failed to create account. Please try again.');
+	  setError(typeof error === 'string' ? error : 'Failed to create account. Please try again.');
 	} finally {
 	  setIsCreatingAccount(false);
 	}

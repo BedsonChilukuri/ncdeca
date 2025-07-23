@@ -29,24 +29,6 @@ export default function GradientBackground() {
     const spacerHeight = height * 0.05; 
 
     const router = useRouter();
-    
-      const resetOnboarding = async () => {
-        Alert.alert(
-          'Reset Onboarding',
-          'This will reset your onboarding progress and take you back to the beginning. Continue?',
-          [
-            { text: 'Cancel', style: 'cancel' },
-            {
-              text: 'Reset',
-              style: 'destructive',
-              onPress: async () => {
-                await StorageService.resetOnboarding();
-                router.replace('/onboarding' as any);
-              },
-            },
-          ]
-        );
-      };
 
   return (
     <SafeAreaView style={styles.background}>
