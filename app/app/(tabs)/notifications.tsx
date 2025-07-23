@@ -1,27 +1,60 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import * as React from "react";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Image, Text, TouchableOpacity, View, ActivityIndicator, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from '@react-navigation/native';
+import { getUserNotifications, getNotificationTags, NotificationWithTags } from "@/api/notifications";
 
 // TypeScript type based on the Go server struct
-type Notification = {
-  id: string; // UUID as string in TypeScript
-  title: string;
-  detail: string;
-  description: string;
-  icon?: string; // Optional icon URL/identifier
-  sender_name: string;
-  created_at: string; // ISO date string
-  // Adding tags for filtering (this might come from a separate endpoint or be derived)
-  tags: string[];
-};
+type Notification = NotificationWithTags;
 
 export default function Notifications() {
   const [selectedFilters, setSelectedFilters] = React.useState<string[]>([]);
+  const [notifications, setNotifications] = React.useState<Notification[]>([]);
+  const [filters, setFilters] = React.useState<string[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
   const router = useRouter();
 
-  const filters = ["ICDC", "Advisor", "Officer"];
+  // Load notifications and tags
+  const loadData = React.useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      // Load notifications and tags in parallel
+      const [notificationsData, tagsData] = await Promise.all([
+        getUserNotifications(),
+        getNotificationTags()
+      ]);
+      
+      // Ensure tags is never null - replace null with empty array
+      const notificationsWithTags = notificationsData.map(notification => ({
+        ...notification,
+        tags: notification.tags || []
+      }));
+      
+      setNotifications(notificationsWithTags);
+      setFilters(tagsData);
+    } catch (err) {
+      console.error('Error loading notifications:', err);
+      setError('Failed to load notifications');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Load data on component mount and when screen comes into focus
+  React.useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      loadData();
+    }, [loadData])
+  );
 
   const toggleFilter = (filter: string) => {
     setSelectedFilters((prev) =>
@@ -39,39 +72,13 @@ export default function Notifications() {
 
   // Filter notifications based on selected filters
   const filteredNotifications = React.useMemo(() => {
-    // Sample notification data matching the server structure
-    const notifications: Notification[] = [
-      {
-        id: "550e8400-e29b-41d4-a716-446655440001",
-        title: "Executive Board",
-        detail: "NC DECA Membership Dues Reminder",
-        description:
-          "Advisors! Don't forget to submit your NC DECA membership dues. More information in e-mail sent earlier this week. Deadline is approaching fast!",
-        icon: "https://example.com/deca-icon.jpg",
-        sender_name: "NC DECA Executive Board",
-        created_at: "2025-07-13T10:30:00Z",
-        tags: ["Advisor"],
-      },
-      {
-        id: "550e8400-e29b-41d4-a716-446655440002",
-        title: "North Carolina DECA",
-        detail: "Chapter Event Submissions Due Friday",
-        description:
-          "Chapter event submissions are due this Friday, at 5:00 PM! Remind your chapter presidents to complete their submissions before the deadline.",
-        icon: "https://example.com/nc-deca-icon.jpg",
-        sender_name: "NC DECA State Office",
-        created_at: "2025-07-15T12:45:00Z",
-        tags: ["ICDC", "Officer"],
-      },
-    ];
-
     if (selectedFilters.length === 0) {
       return notifications; // Show all if no filters selected
     }
     return notifications.filter((notification) =>
       notification.tags.some((tag) => selectedFilters.includes(tag)),
     );
-  }, [selectedFilters]);
+  }, [notifications, selectedFilters]);
 
   // Helper function to format the created_at timestamp
   const formatTime = (isoString: string) => {
@@ -146,7 +153,7 @@ export default function Notifications() {
               <TouchableOpacity
                 key={filter}
                 onPress={() => toggleFilter(filter)}
-                className={`px-4 py-2 rounded-full border ${
+                className={`px-4 py-2 mb-1 rounded-full border ${
                   isFilterSelected(filter)
                     ? "border-[#0072ce]"
                     : "border-gray-300"
@@ -178,8 +185,35 @@ export default function Notifications() {
             )}
           </View>
         </View>
-        <View className="flex px-4 gap-y-4">
-          {filteredNotifications.map((notification) => (
+        
+        {/* Loading State */}
+        {loading && (
+          <View className="flex-1 justify-center items-center">
+            <ActivityIndicator size="large" color="#0072ce" />
+            <Text className="text-gray-500 mt-2">Loading notifications...</Text>
+          </View>
+        )}
+
+        {/* Error State */}
+        {error && !loading && (
+          <View className="bg-red-50 rounded-xl p-6 shadow-lg mx-6 mt-4">
+            <Text className="text-center text-red-500 text-lg font-semibold">
+              {error}
+            </Text>
+            <TouchableOpacity 
+              onPress={loadData}
+              className="mt-3 bg-red-500 px-4 py-2 rounded-lg"
+            >
+              <Text className="text-white text-center font-medium">Retry</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* Notifications List */}
+        {!loading && !error && (
+          <ScrollView className="flex px-4">
+            <View className="gap-y-4">
+              {filteredNotifications.map((notification) => (
             <TouchableOpacity
               key={notification.id}
               onPress={() => handleNotificationPress(notification)}
@@ -226,20 +260,34 @@ export default function Notifications() {
                 </View>
               </View>
             </TouchableOpacity>
-          ))}
+              ))}
 
-          {/* Show message when no notifications match filters */}
-          {filteredNotifications.length === 0 && selectedFilters.length > 0 && (
-            <View className="bg-white rounded-xl p-6 shadow-lg mx-2">
-              <Text className="text-center text-gray-500 text-lg">
-                No notifications match the selected filters
-              </Text>
-              <Text className="text-center text-gray-400 text-sm mt-2">
-                Try selecting different filters or clear all filters
-              </Text>
+              {/* Show message when no notifications match filters */}
+              {filteredNotifications.length === 0 && selectedFilters.length > 0 && (
+                <View className="bg-white rounded-xl p-6 shadow-lg mx-2">
+                  <Text className="text-center text-gray-500 text-lg">
+                    No notifications match the selected filters
+                  </Text>
+                  <Text className="text-center text-gray-400 text-sm mt-2">
+                    Try selecting different filters or clear all filters
+                  </Text>
+                </View>
+              )}
+              
+              {/* Show message when no notifications exist */}
+              {filteredNotifications.length === 0 && selectedFilters.length === 0 && notifications.length === 0 && (
+                <View className="bg-white rounded-xl p-6 shadow-lg mx-2">
+                  <Text className="text-center text-gray-500 text-lg">
+                    No notifications available
+                  </Text>
+                  <Text className="text-center text-gray-400 text-sm mt-2">
+                    Check back later for updates
+                  </Text>
+                </View>
+              )}
             </View>
-          )}
-        </View>
+          </ScrollView>
+        )}
       </LinearGradient>
     </SafeAreaView>
   );

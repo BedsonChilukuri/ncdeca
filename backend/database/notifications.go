@@ -188,25 +188,37 @@ func GetNotificationsForUser(userID uuid.UUID) ([]types.NotificationWithTagsAndM
 	}
 
 	// Get notifications that target this user's member type or any of their tags
-	var notificationIDs []uuid.UUID
+	var notificationData []struct {
+		ID        uuid.UUID `db:"id"`
+		CreatedAt string    `db:"created_at"`
+	}
 	query := `
-		SELECT DISTINCT n.id
+		SELECT DISTINCT n.id, n.created_at
 		FROM notifications n
 		LEFT JOIN notification_member_types nmt ON n.id = nmt.notification_id
 		LEFT JOIN notification_tags nt ON n.id = nt.notification_id
 		LEFT JOIN user_tags ut ON nt.tag_id = ut.tag_id AND ut.user_id = $1
-		WHERE nmt.member_type = $2 OR ut.user_id IS NOT NULL
+		WHERE 
+			-- Notifications targeting the user's member type
+			nmt.member_type = $2
+			-- OR notifications targeting tags the user has
+			OR ut.user_id IS NOT NULL
+			-- OR universal notifications (no specific targeting)
+			OR (
+				NOT EXISTS (SELECT 1 FROM notification_member_types WHERE notification_id = n.id)
+				AND NOT EXISTS (SELECT 1 FROM notification_tags WHERE notification_id = n.id)
+			)
 		ORDER BY n.created_at DESC`
 
-	err = db.Select(&notificationIDs, query, userID, user.MemberType)
+	err = db.Select(&notificationData, query, userID, user.MemberType)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get notification IDs for user: %w", err)
 	}
 
 	// Get full notification details for each ID
 	var notifications []types.NotificationWithTagsAndMemberTypes
-	for _, id := range notificationIDs {
-		notification, err := GetNotificationWithTagsAndMemberTypes(id)
+	for _, data := range notificationData {
+		notification, err := GetNotificationWithTagsAndMemberTypes(data.ID)
 		if err != nil {
 			return nil, fmt.Errorf("failed to get notification details: %w", err)
 		}

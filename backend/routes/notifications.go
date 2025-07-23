@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"log"
 	"net/http"
 
 	"github.com/bedsonchilukuri/ncdeca/database"
@@ -123,6 +124,8 @@ func GetUserNotifications(c *gin.Context) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
 			return
 		}
+		
+		log.Printf("Error getting user notifications: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get user notifications"})
 		return
 	}
