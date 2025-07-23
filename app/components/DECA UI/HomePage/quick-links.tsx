@@ -1,34 +1,33 @@
-import React from 'react';
-import { View, StyleSheet, ImageBackground, Image, Dimensions, Text } from 'react-native';
-import { useFonts } from 'expo-font';
-import { FontAwesome5, FontAwesome } from '@expo/vector-icons';
+import React from "react";
+import { View, StyleSheet, Text } from "react-native";
+import { useFonts } from "expo-font";
 
 export default function QuickLinks() {
-  const { width, height } = Dimensions.get('window');
-  const nametagHeight = height * 0.075; // Adjust height as needed
+  const [fontsLoaded] = useFonts({
+    Figtree: require("../../../assets/fonts/Figtree.ttf"),
+  });
 
-    const [fontsLoaded] = useFonts({
-        'Figtree': require('../../../assets/fonts/Figtree.ttf'),
-    });
+  if (!fontsLoaded) {
+    return null; // Render nothing until fonts are loaded
+  }
 
-    if (!fontsLoaded) {
-        return null; // Render nothing until fonts are loaded
-    }
-
-    return (
-        <View style={[styles.circle, { width: '80%', height: nametagHeight, flexDirection: 'row' }]}>
-           <Text style={styles.nameText}>Quick Links</Text>
-        </View>
-    );
-    }
+  return (
+    <View
+      style={[styles.circle, { flexDirection: "row" }]}
+      className="h-20 w-[90%]"
+    >
+      <Text style={styles.nameText}>Quick Links</Text>
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
   circle: {
     borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#000000',
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    shadowColor: "#000000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -37,9 +36,9 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   nameText: {
-    color: '#000000',
+    color: "#000000",
     fontSize: 24,
-    fontWeight: '600',
-    fontFamily: 'Figtree',
-  }
+    fontWeight: "600",
+    fontFamily: "Figtree",
+  },
 });

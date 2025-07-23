@@ -5,31 +5,35 @@ import { View, Text, TouchableOpacity, TextInput } from "react-native";
 // Step 1: Name
 export default function OnboardingNameScreen() {
   const { goToNextStep } = useOnboarding();
-  const [name, setName] = useState('');
+  const [name, setName] = useState("");
 
   const handleNext = () => {
-	if (name.trim()) {
-	  goToNextStep({ name: name.trim() });
-	}
+    if (name.trim()) {
+      goToNextStep({ name: name.trim() });
+    }
   };
 
   return (
-	<View className="flex-1 p-5 justify-center bg-white">
-	  <Text className="text-3xl font-bold mb-2.5 text-center text-gray-800">Welcome! What's your name?</Text>
-	  <TextInput
-		className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
-		placeholder="Enter your name"
-		value={name}
-		onChangeText={setName}
-		placeholderTextColor="#999"
-	  />
-	  <TouchableOpacity
-		className={`p-4 rounded-lg mb-2.5 ${!name.trim() ? 'bg-gray-400' : 'bg-blue-500'}`}
-		onPress={handleNext}
-		disabled={!name.trim()}
-	  >
-		<Text className="text-white text-center text-base font-semibold">Next</Text>
-	  </TouchableOpacity>
-	</View>
+    <View className="flex-1 p-5 justify-center bg-white">
+      <Text className="text-3xl font-bold mb-2.5 text-center text-gray-800">
+        Welcome! What&apos;s your name?
+      </Text>
+      <TextInput
+        className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
+        placeholder="Enter your name"
+        value={name}
+        onChangeText={setName}
+        placeholderTextColor="#999"
+      />
+      <TouchableOpacity
+        className={`p-4 rounded-lg mb-2.5 ${!name.trim() ? "bg-gray-400" : "bg-blue-500"}`}
+        onPress={handleNext}
+        disabled={!name.trim()}
+      >
+        <Text className="text-white text-center text-base font-semibold">
+          Next
+        </Text>
+      </TouchableOpacity>
+    </View>
   );
-};
+}

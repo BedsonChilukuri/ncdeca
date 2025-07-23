@@ -1,11 +1,14 @@
-import OnboardingCountyScreen from '@/components/onboarding/OBCounty';
-import OnboardingNameScreen from '@/components/onboarding/OBName';
-import OnboardingPasswordScreen from '@/components/onboarding/OBPassword';
-import OnboardingTagsScreen from '@/components/onboarding/OBTags';
-import { OnboardingProvider, useOnboarding } from '@/contexts/OnboardingContext';
-import { OnboardingData, StorageService } from '@/utils/storage';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import OnboardingCountyScreen from "@/components/onboarding/OBCounty";
+import OnboardingNameScreen from "@/components/onboarding/OBName";
+import OnboardingPasswordScreen from "@/components/onboarding/OBPassword";
+import OnboardingTagsScreen from "@/components/onboarding/OBTags";
+import {
+  OnboardingProvider,
+  useOnboarding,
+} from "@/contexts/OnboardingContext";
+import { OnboardingData, StorageService } from "@/utils/storage";
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, Text, View } from "react-native";
 
 const OnboardingContent = () => {
   const { currentStep } = useOnboarding();
