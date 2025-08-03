@@ -6,18 +6,6 @@ import React from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import "@/global.css";
 
-// This file is a combination of poor documentation, a couple hours losing sleep
-// and what I can only assume to be the graceful hand of God - This "expo-router/ui" bs
-// ah Tab system is going to be the end of me. I would clean this up, but for some reason
-// this exact configuration is the only thing that works. Too many Views or some bs and
-// it decides to break
-//
-// - Trevor
-
-//RIP
-// - josh
-
-// Things to chagne before push: the localhost routing to your mac ip, the onboarding reset thing
 
 export default function TabLayout() {
   const segments = useSegments();
@@ -151,7 +139,7 @@ export default function TabLayout() {
                 justifyContent: "center",
               }}
             >
-              {currentTab === "admin" || currentTab === undefined ? (
+              {currentTab === "admin" ? (
                 <View className="bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row">
                   <FontAwesome5 name="user-lock" color="#539df3" style={{ overflow: "hidden" }} size={20} />
                   <Text className="text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left">

@@ -11,7 +11,7 @@ import QuickLinks from "@/components/DECA UI/HomePage/quick-links";
 import OnboardingReset from "@/components/DECA UI/Onboarding";
 import LinkGrid from "@/components/DECA UI/LinkGrid";
 
-export default function GradientBackground() {
+export default function Home() {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       {/* Full background gradient fixed */}
