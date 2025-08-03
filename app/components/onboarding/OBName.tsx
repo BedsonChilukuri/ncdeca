@@ -4,7 +4,7 @@ import { View, Text, TouchableOpacity, TextInput } from "react-native";
 
 // Step 1: Name
 export default function OnboardingNameScreen() {
-  const { goToNextStep } = useOnboarding();
+  const { goToNextStep, goToStep } = useOnboarding();
   const [name, setName] = useState("");
 
   const handleNext = () => {
@@ -32,6 +32,17 @@ export default function OnboardingNameScreen() {
       >
         <Text className="text-white text-center text-base font-semibold">
           Next
+        </Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        className="p-4 mt-5"
+        onPress={() => {
+          goToStep(4)
+        }}
+      >
+        <Text className="text-center text-base text-blue-500 underline">
+          Already have an account? Login here
         </Text>
       </TouchableOpacity>
     </View>

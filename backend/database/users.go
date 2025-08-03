@@ -86,6 +86,32 @@ func AuthenticateUser(userID uuid.UUID, password string) (*types.User, error) {
 	return user, nil
 }
 
+func AuthenticateUserByUsername(username, password string) (*types.User, error) {
+	db := GetConnection()
+
+	var user types.User
+	query := `SELECT id, name, username, county, member_type, password_digest, created_at FROM users WHERE username = $1`
+
+	err := db.Get(&user, query, username)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, fmt.Errorf("user not found")
+		}
+		return nil, fmt.Errorf("failed to get user: %w", err)
+	}
+
+	valid, err := utils.VerifyPassword(password, user.PasswordDigest)
+	if err != nil {
+		return nil, fmt.Errorf("failed to verify password: %w", err)
+	}
+
+	if !valid {
+		return nil, fmt.Errorf("invalid credentials")
+	}
+
+	return &user, nil
+}
+
 // UpdateUserPassword updates a user's password
 func UpdateUserPassword(userID uuid.UUID, newPassword string) error {
 	db := GetConnection()

@@ -225,6 +225,48 @@ export async function checkUsernameAvailability(username: string): Promise<boole
 	}
 }
 
+export async function loginUser(username: string, password: string): Promise<CreateAccountResult> {
+	try {
+		// Authenticate user with username and password
+		const authResponse = await fetch(API.default.baseUrl + "/auth/login", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json"
+			},
+			body: JSON.stringify({
+				username: username,
+				password: password
+			})
+		});
+
+		if (!authResponse.ok) {
+			const errorData = await authResponse.json();
+			throw new Error(errorData.error || "Login failed");
+		}
+
+		const authData = await authResponse.json();
+
+		if (!authData.user || !authData.access_token) {
+			throw new Error("Invalid response from server");
+		}
+
+		// Return the same structure as createUserAccount
+		return {
+			user: authData.user,
+			authData: {
+				userId: authData.user.id,
+				accessToken: authData.access_token,
+				refreshToken: authData.refresh_token,
+				expiresIn: authData.expires_in
+			}
+		};
+
+	} catch (error) {
+		console.error('Login error:', error);
+		throw error instanceof Error ? error.message : "Login failed";
+	}
+}
+
 export async function getTagsWithUserState(): Promise<TagWithUserState[]> {
 	try {
 		// Check if user is authenticated and ensure valid token

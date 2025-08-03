@@ -9,6 +9,7 @@ interface OnboardingContextType {
   completeOnboarding: (finalData?: any) => Promise<void>;
   goToNextStep: (data?: any) => Promise<void>;
   goToPreviousStep: () => void;
+  goToStep: (num: number) => void;
 }
 
 const OnboardingContext = createContext<OnboardingContextType | undefined>(undefined);
@@ -64,6 +65,10 @@ export const OnboardingProvider: React.FC<OnboardingProviderProps> = ({
     router.replace('/(tabs)/home' as any);
   };
 
+  const goToStep = (num: number) => {
+    setCurrentStep(num)
+  }
+
   return (
     <OnboardingContext.Provider value={{
       currentStep,
@@ -72,6 +77,7 @@ export const OnboardingProvider: React.FC<OnboardingProviderProps> = ({
       completeOnboarding,
       goToNextStep,
       goToPreviousStep,
+      goToStep
     }}>
       {children}
     </OnboardingContext.Provider>

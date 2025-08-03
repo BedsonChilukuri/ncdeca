@@ -6,6 +6,7 @@ import (
 
 	"github.com/bedsonchilukuri/ncdeca/database"
 	"github.com/bedsonchilukuri/ncdeca/middleware"
+	"github.com/bedsonchilukuri/ncdeca/types"
 	"github.com/bedsonchilukuri/ncdeca/utils"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -29,7 +30,8 @@ type UpdateUserRequest struct {
 
 // AuthenticateUserRequest represents the request body for user authentication
 type AuthenticateUserRequest struct {
-	UserID   uuid.UUID `json:"user_id" binding:"required"`
+	UserID   uuid.UUID `json:"user_id"`
+	Username string    `json:"username"`
 	Password string    `json:"password" binding:"required"`
 }
 
@@ -184,14 +186,33 @@ func AuthenticateUser(c *gin.Context) {
 		return
 	}
 
-	user, err := database.AuthenticateUser(req.UserID, req.Password)
-	if err != nil {
-		if err.Error() == "invalid credentials" || err.Error() == "user not found" {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
+	if req.UserID == uuid.Nil && req.Username == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "User ID or username is required"})
+		return
+	}
+
+	var user *types.User
+	var err error
+	if req.UserID != uuid.Nil {
+		user, err = database.AuthenticateUser(req.UserID, req.Password)
+		if err != nil {
+			if err.Error() == "invalid credentials" || err.Error() == "user not found" {
+				c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
+				return
+			}
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Authentication failed"})
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Authentication failed"})
-		return
+	} else {
+		user, err = database.AuthenticateUserByUsername(req.Username, req.Password)
+		if err != nil {
+			if err.Error() == "invalid credentials" || err.Error() == "user not found" {
+				c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
+				return
+			}
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Authentication failed"})
+			return
+		}
 	}
 
 	// Generate JWT token pair
