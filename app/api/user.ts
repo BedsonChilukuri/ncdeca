@@ -72,6 +72,7 @@ export async function ensureValidToken(): Promise<string | null> {
 
 export interface UserAccountCreationData {
 	name: string; 
+	username: string;
 	county: string; 
 	tags: string[]; // tag ids
 	password: string; 
@@ -95,6 +96,7 @@ export interface TagWithUserState {
 export interface User {
 	id: string;
 	name: string;
+	username: string;
 	county: string;
 	member_type: string;
 	tags: Tag[];
@@ -120,6 +122,7 @@ export async function createUserAccount(data: UserAccountCreationData): Promise<
 		},
 		body: JSON.stringify({
 			name: data.name,
+			username: data.username,
 			county: data.county,
 			password: data.password
 		})
@@ -162,6 +165,7 @@ export async function createUserAccount(data: UserAccountCreationData): Promise<
 		},
 		body: JSON.stringify({
 			name: data.name,
+			username: data.username,
 			county: data.county,
 			tag_ids: data.tags
 		})
@@ -195,6 +199,72 @@ export async function getAllAvailableTags(): Promise<Tag[]> {
 			console.log(err)
 			return []
 		})
+}
+
+export async function checkUsernameAvailability(username: string): Promise<boolean> {
+	try {
+		const response = await fetch(API.default.baseUrl + "/users/check-username", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json"
+			},
+			body: JSON.stringify({
+				username: username
+			})
+		});
+
+		if (!response.ok) {
+			throw new Error("Failed to check username availability");
+		}
+
+		const result = await response.json();
+		return result.status; // true if available, false if taken
+	} catch (error) {
+		console.error('Error checking username availability:', error);
+		return false; // Default to unavailable on error
+	}
+}
+
+export async function loginUser(username: string, password: string): Promise<CreateAccountResult> {
+	try {
+		// Authenticate user with username and password
+		const authResponse = await fetch(API.default.baseUrl + "/auth/login", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json"
+			},
+			body: JSON.stringify({
+				username: username,
+				password: password
+			})
+		});
+
+		if (!authResponse.ok) {
+			const errorData = await authResponse.json();
+			throw new Error(errorData.error || "Login failed");
+		}
+
+		const authData = await authResponse.json();
+
+		if (!authData.user || !authData.access_token) {
+			throw new Error("Invalid response from server");
+		}
+
+		// Return the same structure as createUserAccount
+		return {
+			user: authData.user,
+			authData: {
+				userId: authData.user.id,
+				accessToken: authData.access_token,
+				refreshToken: authData.refresh_token,
+				expiresIn: authData.expires_in
+			}
+		};
+
+	} catch (error) {
+		console.error('Login error:', error);
+		throw error instanceof Error ? error.message : "Login failed";
+	}
 }
 
 export async function getTagsWithUserState(): Promise<TagWithUserState[]> {
@@ -348,7 +418,7 @@ export async function getCurrentUser(): Promise<User | null> {
 	}
 }
 
-export async function updateCurrentUser(name: string, county: string): Promise<User | null> {
+export async function updateCurrentUser(name: string, username: string, county: string): Promise<User | null> {
 	try {
 		// Ensure valid authentication token
 		const accessToken = await ensureValidToken();
@@ -380,6 +450,7 @@ export async function updateCurrentUser(name: string, county: string): Promise<U
 			},
 			body: JSON.stringify({
 				name: name,
+				username: username,
 				county: county,
 				tag_ids: tagIds
 			})

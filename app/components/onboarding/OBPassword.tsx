@@ -1,7 +1,7 @@
-import { createUserAccount } from "@/api/user";
+import { createUserAccount, checkUsernameAvailability } from "@/api/user";
 import { useOnboarding } from "@/contexts/OnboardingContext";
 import { StorageService } from "@/utils/storage";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   TextInput,
   TouchableOpacity,
@@ -13,14 +13,44 @@ import {
 // Step 4: Password
 export default function OnboardingPasswordScreen() {
   const { userData, completeOnboarding, goToPreviousStep } = useOnboarding();
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
   const [error, setError] = useState("");
+  const [isCheckingUsername, setIsCheckingUsername] = useState(false);
+  const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null);
 
   const isPasswordValid = password.length >= 8;
   const passwordsMatch = password === confirmPassword;
-  const canProceed = isPasswordValid && passwordsMatch && password.length > 0;
+  const isUsernameValid = username.length >= 3;
+  const isUsernameAvailableAndValid = isUsernameValid && usernameAvailable === true;
+  const canProceed = isPasswordValid && passwordsMatch && isUsernameAvailableAndValid && password.length > 0;
+
+  // Check username availability when username changes and is valid
+  useEffect(() => {
+    const checkUsername = async () => {
+      if (username.length >= 3) {
+        setIsCheckingUsername(true);
+        try {
+          const available = await checkUsernameAvailability(username);
+          setUsernameAvailable(available);
+        } catch (error) {
+          console.error('Error checking username availability:', error);
+          setUsernameAvailable(false);
+        } finally {
+          setIsCheckingUsername(false);
+        }
+      } else {
+        setUsernameAvailable(null);
+        setIsCheckingUsername(false);
+      }
+    };
+
+    // Debounce the username check
+    const timeoutId = setTimeout(checkUsername, 500);
+    return () => clearTimeout(timeoutId);
+  }, [username]);
 
   const handleComplete = async () => {
     if (!canProceed) return;
@@ -30,7 +60,7 @@ export default function OnboardingPasswordScreen() {
 
     try {
       // Create user account and get authentication data
-      const result = await createUserAccount({ password, ...userData });
+      const result = await createUserAccount({ username, password, ...userData });
       console.log("Account creation result:", result);
 
       // Store authentication data
@@ -60,8 +90,16 @@ export default function OnboardingPasswordScreen() {
         Almost done!
       </Text>
       <Text className="text-base mb-5 text-center text-gray-600">
-        Create a password for your account
+        Create a username and password for your account
       </Text>
+
+      <TextInput
+        className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
+        placeholder="Enter username (min 3 characters)"
+        value={username}
+        onChangeText={setUsername}
+        placeholderTextColor="#999"
+      />
 
       <TextInput
         className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
@@ -81,9 +119,27 @@ export default function OnboardingPasswordScreen() {
         placeholderTextColor="#999"
       />
 
+      {username.length > 0 && !isUsernameValid && (
+        <Text className="text-red-500 text-sm mb-2.5 text-center">
+          Username must be at least 3 characters
+        </Text>
+      )}
+
+      {isUsernameValid && isCheckingUsername && (
+        <Text className="text-blue-500 text-sm mb-2.5 text-center">
+          Checking username availability...
+        </Text>
+      )}
+
+      {isUsernameValid && !isCheckingUsername && usernameAvailable === false && (
+        <Text className="text-red-500 text-sm mb-2.5 text-center">
+          Username is already taken
+        </Text>
+      )}
+
       {password.length > 0 && !isPasswordValid && (
         <Text className="text-red-500 text-sm mb-2.5 text-center">
-          Password must be at least 6 characters
+          Password must be at least 8 characters
         </Text>
       )}
 

@@ -1,4 +1,5 @@
 import OnboardingCountyScreen from "@/components/onboarding/OBCounty";
+import OnboardingLoginScreen from "@/components/onboarding/OBLogin";
 import OnboardingNameScreen from "@/components/onboarding/OBName";
 import OnboardingPasswordScreen from "@/components/onboarding/OBPassword";
 import OnboardingTagsScreen from "@/components/onboarding/OBTags";
@@ -22,6 +23,8 @@ const OnboardingContent = () => {
       return <OnboardingTagsScreen />;
     case 3:
       return <OnboardingPasswordScreen />;
+    case 4:
+      return <OnboardingLoginScreen />
     default:
       return <OnboardingNameScreen />;
   }

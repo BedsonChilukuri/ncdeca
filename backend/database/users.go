@@ -10,7 +10,7 @@ import (
 )
 
 // CreateUser creates a new user with name, county, and password (member_type defaults to 'member')
-func CreateUser(name, county, password string) (*types.User, error) {
+func CreateUser(name, username, county, password string) (*types.User, error) {
 	db := GetConnection()
 
 	// Hash the password
@@ -22,14 +22,15 @@ func CreateUser(name, county, password string) (*types.User, error) {
 	user := types.User{
 		ID:             uuid.New(),
 		Name:           name,
+		Username:       username,
 		County:         county,
 		MemberType:     "member", // Hardcoded default
 		PasswordDigest: passwordHash,
 	}
 
 	query := `
-		INSERT INTO users (id, name, county, member_type, password_digest) 
-		VALUES (:id, :name, :county, :member_type, :password_digest)
+		INSERT INTO users (id, name, username, county, member_type, password_digest) 
+		VALUES (:id, :name, :username, :county, :member_type, :password_digest)
 		RETURNING created_at`
 
 	rows, err := db.NamedQuery(query, user)
@@ -53,7 +54,7 @@ func GetUserByID(userID uuid.UUID) (*types.User, error) {
 	db := GetConnection()
 
 	var user types.User
-	query := `SELECT id, name, county, member_type, password_digest, created_at FROM users WHERE id = $1`
+	query := `SELECT id, name, username, county, member_type, password_digest, created_at FROM users WHERE id = $1`
 
 	err := db.Get(&user, query, userID)
 	if err != nil {
@@ -85,6 +86,32 @@ func AuthenticateUser(userID uuid.UUID, password string) (*types.User, error) {
 	return user, nil
 }
 
+func AuthenticateUserByUsername(username, password string) (*types.User, error) {
+	db := GetConnection()
+
+	var user types.User
+	query := `SELECT id, name, username, county, member_type, password_digest, created_at FROM users WHERE username = $1`
+
+	err := db.Get(&user, query, username)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, fmt.Errorf("user not found")
+		}
+		return nil, fmt.Errorf("failed to get user: %w", err)
+	}
+
+	valid, err := utils.VerifyPassword(password, user.PasswordDigest)
+	if err != nil {
+		return nil, fmt.Errorf("failed to verify password: %w", err)
+	}
+
+	if !valid {
+		return nil, fmt.Errorf("invalid credentials")
+	}
+
+	return &user, nil
+}
+
 // UpdateUserPassword updates a user's password
 func UpdateUserPassword(userID uuid.UUID, newPassword string) error {
 	db := GetConnection()
@@ -114,17 +141,17 @@ func UpdateUserPassword(userID uuid.UUID, newPassword string) error {
 }
 
 // UpdateUser updates a user's basic information (not password or member_type)
-func UpdateUser(userID uuid.UUID, name, county string) (*types.User, error) {
+func UpdateUser(userID uuid.UUID, username, name, county string) (*types.User, error) {
 	db := GetConnection()
 
 	query := `
 		UPDATE users 
-		SET name = $2, county = $3
+		SET name = $2, county = $3, username = $4
 		WHERE id = $1
-		RETURNING id, name, county, member_type, password_digest, created_at`
+		RETURNING id, name, username, county, member_type, password_digest, created_at`
 
 	var user types.User
-	err := db.Get(&user, query, userID, name, county)
+	err := db.Get(&user, query, userID, name, county, username)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, fmt.Errorf("user not found")
@@ -274,4 +301,22 @@ func ReplaceUserTags(userID uuid.UUID, tagIDs []uuid.UUID) error {
 	}
 
 	return nil
+}
+
+// FindUserByUsername retrieves a user by their username
+func FindUserByUsername(username string) (*types.User, error) {
+	db := GetConnection()
+
+	var user types.User
+	query := `SELECT id, name, username, county, member_type, password_digest, created_at FROM users WHERE username = $1`
+
+	err := db.Get(&user, query, username)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, fmt.Errorf("user not found")
+		}
+		return nil, fmt.Errorf("failed to get user: %w", err)
+	}
+
+	return &user, nil
 }

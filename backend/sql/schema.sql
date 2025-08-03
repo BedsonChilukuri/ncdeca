@@ -2,6 +2,7 @@
 CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL,
+    username TEXT NOT NULL,
     county TEXT NOT NULL,
     member_type TEXT NOT NULL DEFAULT 'member' CHECK (member_type IN ('member', 'president', 'candidate', 'officer', 'school_advisor', 'state_advisor')),
     password_digest TEXT NOT NULL,
