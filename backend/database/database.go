@@ -34,7 +34,7 @@ func GetConnection() *sqlx.DB {
 	var schema []byte
 	var err error
 	if deploy {
-		schema, err = os.ReadFile("/root/sql/schema.sql")
+		schema, err = os.ReadFile("./sql/schema.sql")
 	} else {
 		schema, err = os.ReadFile("./sql/schema.sql")
 	}

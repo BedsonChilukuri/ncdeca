@@ -78,6 +78,28 @@ export const COUNTY_TO_DISTRICT_REGION = {
   "Pamlico": { district: "District 2", region: "Coastal" },
   "Carteret": { district: "District 2", region: "Coastal" },
   "Duplin": { district: "District 2", region: "Coastal" },
+  "Johnston": { district: "District 1", region: "Coastal" },
+  "Wilson": { district: "District 1", region: "Coastal" },
+  "Nash": { district: "District 1", region: "Coastal" },
+  "Halifax": { district: "District 1", region: "Coastal" },
+  "Northampton": { district: "District 1", region: "Coastal" },
+  "Edgecombe": { district: "District 1", region: "Coastal" },
+  "Pitt": { district: "District 1", region: "Coastal" },
+  "Hertford": { district: "District 1", region: "Coastal" },
+  "Bertie": { district: "District 1", region: "Coastal" },
+  "Martin": { district: "District 1", region: "Coastal" },
+  "Beaufort": { district: "District 1", region: "Coastal" },
+  "Gates": { district: "District 1", region: "Coastal" },
+  "Chowan": { district: "District 1", region: "Coastal" },
+  "Perquimans": { district: "District 1", region: "Coastal" },
+  "Pasquotank": { district: "District 1", region: "Coastal" },
+  "Camden": { district: "District 1", region: "Coastal" },
+  "Currituck": { district: "District 1", region: "Coastal" },
+  "Washington": { district: "District 1", region: "Coastal" },
+  "Tyrrell": { district: "District 1", region: "Coastal" },
+  "Hyde": { district: "District 1", region: "Coastal" },
+  "Dare": { district: "District 1", region: "Coastal" },
+
 
 
 
