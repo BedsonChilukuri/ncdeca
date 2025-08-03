@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"fmt"
 	"net/http"
 
 	"github.com/bedsonchilukuri/ncdeca/database"
@@ -13,15 +14,17 @@ import (
 // CreateUserRequest represents the request body for creating a user
 type CreateUserRequest struct {
 	Name     string `json:"name" binding:"required"`
+	Username string `json:"username" binding:"required"`
 	County   string `json:"county" binding:"required"`
 	Password string `json:"password" binding:"required"`
 }
 
 // UpdateUserRequest represents the request body for updating a user
 type UpdateUserRequest struct {
-	Name   string      `json:"name" binding:"required"`
-	County string      `json:"county" binding:"required"`
-	TagIDs []uuid.UUID `json:"tag_ids"` // Optional array of tag UUIDs
+	Name   		string      `json:"name" binding:"required"`
+	Username 	string 		`json:"username" binding:"required"`
+	County 		string      `json:"county" binding:"required"`
+	TagIDs 		[]uuid.UUID `json:"tag_ids"` // Optional array of tag UUIDs
 }
 
 // AuthenticateUserRequest represents the request body for user authentication
@@ -41,6 +44,11 @@ type RefreshTokenRequest struct {
 	RefreshToken string `json:"refresh_token" binding:"required"`
 }
 
+// CheckUsernameAvailabilityRequest represents the request body for checking if a username is available
+type CheckUsernameAvailabilityRequest struct {
+	Username string `json:"username" binding:"required"`
+}
+
 // CreateUser creates a new user
 // POST /users
 func CreateUser(c *gin.Context) {
@@ -56,7 +64,7 @@ func CreateUser(c *gin.Context) {
 		return
 	}
 
-	user, err := database.CreateUser(req.Name, req.County, req.Password)
+	user, err := database.CreateUser(req.Name, req.Username, req.County, req.Password)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
 		return
@@ -106,7 +114,7 @@ func UpdateUser(c *gin.Context) {
 	}
 
 	// Update user basic info
-	_, err = database.UpdateUser(userID, req.Name, req.County)
+	_, err = database.UpdateUser(userID, req.Username, req.Name, req.County)
 	if err != nil {
 		if err.Error() == "user not found" {
 			c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
@@ -127,6 +135,7 @@ func UpdateUser(c *gin.Context) {
 		// Add new tags
 		for _, tagID := range req.TagIDs {
 			if err := database.AddTagToUser(userID, tagID); err != nil {
+				fmt.Printf("Failed to add tag %s to user %s: %v\n", tagID, userID, err)
 				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to add tags to user"})
 				return
 			}
@@ -272,12 +281,31 @@ func RefreshToken(c *gin.Context) {
 	})
 }
 
+// CheckUsernameAvailability checks if a username is available
+// POST /users/check-username
+func CheckUsernameAvailability(ctx *gin.Context) {
+	var req CheckUsernameAvailabilityRequest
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	_, err := database.FindUserByUsername(req.Username)
+	if err != nil && err.Error() == "user not found" {
+		ctx.JSON(http.StatusOK, gin.H{"status": true})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"status": false})
+}
+
 // RegisterUserRoutes registers all user-related routes
 func RegisterUserRoutes(router *gin.Engine) {
 	// Public routes (no authentication required)
 	users := router.Group("/users")
 	{
 		users.POST("", CreateUser) // User registration is public
+		users.POST("/check-username", CheckUsernameAvailability) // Check username availability
 	}
 
 	// Protected routes (require JWT authentication)
