@@ -8,6 +8,7 @@ import {
   View,
   ActivityIndicator,
   ScrollView,
+  StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
@@ -17,7 +18,6 @@ import {
   NotificationWithTags,
 } from "@/api/notifications";
 
-// TypeScript type based on the Go server struct
 type Notification = NotificationWithTags;
 
 export default function Notifications() {
@@ -28,19 +28,15 @@ export default function Notifications() {
   const [error, setError] = React.useState<string | null>(null);
   const router = useRouter();
 
-  // Load notifications and tags
   const loadData = React.useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-
-      // Load notifications and tags in parallel
       const [notificationsData, tagsData] = await Promise.all([
         getUserNotifications(),
         getNotificationTags(),
       ]);
 
-      // Ensure tags is never null - replace null with empty array
       const notificationsWithTags = notificationsData.map((notification) => ({
         ...notification,
         tags: notification.tags || [],
@@ -56,7 +52,6 @@ export default function Notifications() {
     }
   }, []);
 
-  // Load data on component mount and when screen comes into focus
   React.useEffect(() => {
     loadData();
   }, [loadData]);
@@ -64,14 +59,14 @@ export default function Notifications() {
   useFocusEffect(
     React.useCallback(() => {
       loadData();
-    }, [loadData]),
+    }, [loadData])
   );
 
   const toggleFilter = (filter: string) => {
     setSelectedFilters((prev) =>
       prev.includes(filter)
         ? prev.filter((f) => f !== filter)
-        : [...prev, filter],
+        : [...prev, filter]
     );
   };
 
@@ -81,22 +76,20 @@ export default function Notifications() {
 
   const isFilterSelected = (filter: string) => selectedFilters.includes(filter);
 
-  // Filter notifications based on selected filters
   const filteredNotifications = React.useMemo(() => {
     if (selectedFilters.length === 0) {
-      return notifications; // Show all if no filters selected
+      return notifications;
     }
     return notifications.filter((notification) =>
-      notification.tags.some((tag) => selectedFilters.includes(tag)),
+      notification.tags.some((tag) => selectedFilters.includes(tag))
     );
   }, [notifications, selectedFilters]);
 
-  // Helper function to format the created_at timestamp
   const formatTime = (isoString: string) => {
     const date = new Date(isoString);
     const now = new Date();
     const diffInHours = Math.floor(
-      (now.getTime() - date.getTime()) / (1000 * 60 * 60),
+      (now.getTime() - date.getTime()) / (1000 * 60 * 60)
     );
 
     if (diffInHours < 1) return "Just now";
@@ -105,14 +98,8 @@ export default function Notifications() {
     return `${diffInDays}d ago`;
   };
 
-  // Helper function to truncate description at 100 characters
-  const truncateDescription = (
-    description: string,
-    maxLength: number = 100,
-  ) => {
+  const truncateDescription = (description: string, maxLength: number = 100) => {
     if (description.length <= maxLength) return description;
-
-    // Find the next space after maxLength to avoid cutting words
     let truncateIndex = maxLength;
     while (
       truncateIndex < description.length &&
@@ -120,7 +107,6 @@ export default function Notifications() {
     ) {
       truncateIndex++;
     }
-
     return description.substring(0, truncateIndex).trim() + "...";
   };
 
@@ -147,162 +133,244 @@ export default function Notifications() {
   };
 
   return (
-    <SafeAreaView className="bg-white h-full">
-      <View>
-        <Text className="text-3xl mx-auto font-bold p-2">Notifications</Text>
-      </View>
+    <SafeAreaView style={{ flex: 1 }}>
+      {/* Full background gradient fixed */}
       <LinearGradient
-        colors={["rgba(0, 114, 206, 0.2)", "#F2F0EF"]}
-        start={{ x: 0, y: -0.2 }}
+        colors={["#2b83baff", "#0072CE", "#48b4f7ff"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <LinearGradient
+        colors={["#87CEFA", "#0072CE", "#0072CE"]}
+        start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
-        style={{ height: "100%" }}
-        className="flex-1 flex"
-      >
-        <View className="px-4 py-3">
-          <View className="flex-row justify-center gap-x-3 flex-wrap">
+        style={StyleSheet.absoluteFill}
+      />
+
+      {/* Scrollable content */}
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <View style={styles.headerContainer}>
+          <Text style={styles.headerText}>Notifications</Text>
+        </View>
+
+        {/* Filters */}
+        <View style={styles.filtersWrapper}>
+          <View style={styles.filters}>
             {filters.map((filter) => (
               <TouchableOpacity
                 key={filter}
                 onPress={() => toggleFilter(filter)}
-                className={`px-4 py-2 mb-1 rounded-full border ${
-                  isFilterSelected(filter)
-                    ? "border-[#0072ce]"
-                    : "border-gray-300"
-                }`}
-                style={{
-                  backgroundColor: isFilterSelected(filter)
-                    ? "#0072ce"
-                    : "white",
-                }}
+                style={[
+                  styles.filterButton,
+                  isFilterSelected(filter) && styles.filterButtonActive,
+                ]}
               >
                 <Text
-                  className={`font-medium ${
-                    isFilterSelected(filter) ? "text-white" : "text-gray-700"
-                  }`}
+                  style={[
+                    styles.filterText,
+                    isFilterSelected(filter) && styles.filterTextActive,
+                  ]}
                 >
                   {filter}
                 </Text>
               </TouchableOpacity>
             ))}
 
-            {/* Clear Filters Button - Only show when filters are active */}
             {selectedFilters.length > 0 && (
               <TouchableOpacity
                 onPress={clearAllFilters}
-                className="px-4 py-2 rounded-full border border-red-300 bg-red-50"
+                style={styles.clearButton}
               >
-                <Text className="font-medium text-red-600">Clear All</Text>
+                <Text style={styles.clearText}>Clear All</Text>
               </TouchableOpacity>
             )}
           </View>
         </View>
 
-        {/* Loading State */}
+        {/* Loading */}
         {loading && (
-          <View className="flex-1 justify-center items-center">
+          <View style={styles.loadingWrapper}>
             <ActivityIndicator size="large" color="#0072ce" />
-            <Text className="text-gray-500 mt-2">Loading notifications...</Text>
+            <Text style={styles.loadingText}>Loading notifications...</Text>
           </View>
         )}
 
-        {/* Error State */}
+        {/* Error */}
         {error && !loading && (
-          <View className="bg-red-50 rounded-xl p-6 shadow-lg mx-6 mt-4">
-            <Text className="text-center text-red-500 text-lg font-semibold">
-              {error}
-            </Text>
-            <TouchableOpacity
-              onPress={loadData}
-              className="mt-3 bg-red-500 px-4 py-2 rounded-lg"
-            >
-              <Text className="text-white text-center font-medium">Retry</Text>
+          <View style={styles.errorWrapper}>
+            <Text style={styles.errorText}>{error}</Text>
+            <TouchableOpacity onPress={loadData} style={styles.retryButton}>
+              <Text style={styles.retryText}>Retry</Text>
             </TouchableOpacity>
           </View>
         )}
 
-        {/* Notifications List */}
+        {/* Notifications */}
         {!loading && !error && (
-          <ScrollView className="flex px-4">
-            <View className="gap-y-4">
-              {filteredNotifications.map((notification) => (
-                <TouchableOpacity
-                  key={notification.id}
-                  onPress={() => handleNotificationPress(notification)}
-                  className="bg-white rounded-xl p-4 shadow-lg mx-2"
-                >
-                  <View className="flex-row items-start gap-x-3">
-                    {/* DECA Diamond Image */}
-                    <Image
-                      source={require("../../assets/images/deca-diamond.jpg")}
-                      width={50}
-                      height={50}
-                      className="w-12 h-12 rounded-lg"
-                    />
+          <View style={{ gap: 16, paddingBottom: 60 }}>
+            {filteredNotifications.map((notification) => (
+              <TouchableOpacity
+                key={notification.id}
+                onPress={() => handleNotificationPress(notification)}
+                style={styles.card}
+              >
+                <View style={{ flexDirection: "row", gap: 12 }}>
+                  <Image
+                    source={require("../../assets/images/deca-diamond.jpg")}
+                    style={{ width: 48, height: 48, borderRadius: 8 }}
+                  />
 
-                    {/* Content */}
-                    <View className="flex-1">
-                      <View className="flex-row items-start mb-2">
-                        <Text className="text-lg font-semibold text-black">
-                          {notification.title}
-                        </Text>
+                  <View style={{ flex: 1 }}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        marginBottom: 4,
+                      }}
+                    >
+                      <Text style={{ fontSize: 16, fontWeight: "bold", color: "#000" }}>
+                        {notification.title}
+                      </Text>
 
-                        {/* Tags */}
-                        <View className="flex-row gap-x-2 ml-2">
-                          {notification.tags.map((tag, index) => (
-                            <View
-                              key={index}
-                              className={`${getTagColor(tag)} px-3 py-1 rounded-full`}
-                            >
-                              <Text className="text-white text-xs font-semibold">
-                                {tag}
-                              </Text>
-                            </View>
-                          ))}
-                        </View>
-
-                        <Text className="text-xs text-gray-400 ml-auto">
-                          {formatTime(notification.created_at)}
-                        </Text>
+                      <View style={{ flexDirection: "row", marginLeft: 8, gap: 6 }}>
+                        {notification.tags.map((tag, i) => (
+                          <View
+                            key={i}
+                            className={`${getTagColor(tag)} px-3 py-1 rounded-full`}
+                          >
+                            <Text className="text-white text-xs font-semibold">{tag}</Text>
+                          </View>
+                        ))}
                       </View>
 
-                      <Text className="text-sm text-gray-600 mb-1 leading-5">
-                        {truncateDescription(notification.description)}
+                      <Text style={{ fontSize: 10, color: "#999", marginLeft: "auto" }}>
+                        {formatTime(notification.created_at)}
                       </Text>
                     </View>
-                  </View>
-                </TouchableOpacity>
-              ))}
 
-              {/* Show message when no notifications match filters */}
-              {filteredNotifications.length === 0 &&
-                selectedFilters.length > 0 && (
-                  <View className="bg-white rounded-xl p-6 shadow-lg mx-2">
-                    <Text className="text-center text-gray-500 text-lg">
-                      No notifications match the selected filters
-                    </Text>
-                    <Text className="text-center text-gray-400 text-sm mt-2">
-                      Try selecting different filters or clear all filters
+                    <Text style={{ fontSize: 14, color: "#444" }}>
+                      {truncateDescription(notification.description)}
                     </Text>
                   </View>
-                )}
+                </View>
+              </TouchableOpacity>
+            ))}
 
-              {/* Show message when no notifications exist */}
-              {filteredNotifications.length === 0 &&
-                selectedFilters.length === 0 &&
-                notifications.length === 0 && (
-                  <View className="bg-white rounded-xl p-6 shadow-lg mx-2">
-                    <Text className="text-center text-gray-500 text-lg">
-                      No notifications available
-                    </Text>
-                    <Text className="text-center text-gray-400 text-sm mt-2">
-                      Check back later for updates
-                    </Text>
-                  </View>
-                )}
-            </View>
-          </ScrollView>
+            {/* No notifications states */}
+            {filteredNotifications.length === 0 && (
+              <View style={styles.card}>
+                <Text style={{ textAlign: "center", fontSize: 16, color: "#666" }}>
+                  {selectedFilters.length > 0
+                    ? "No notifications match the selected filters"
+                    : "No notifications available"}
+                </Text>
+              </View>
+            )}
+          </View>
         )}
-      </LinearGradient>
+      </ScrollView>
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  scrollContent: {
+    paddingHorizontal: 12,
+    paddingTop: 20,
+  },
+  headerContainer: {
+    marginBottom: 12,
+  },
+  headerText: {
+    fontSize: 32,
+    fontWeight: "bold",
+    paddingHorizontal: 8,
+    color: "white",
+    alignSelf: "flex-start",
+  },
+  filtersWrapper: {
+    paddingVertical: 10,
+    paddingHorizontal: 4,
+  },
+  filters: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    justifyContent: "center",
+  },
+  filterButton: {
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    backgroundColor: "white",
+    borderColor: "#ccc",
+    borderWidth: 1,
+    borderRadius: 999,
+  },
+  filterButtonActive: {
+    backgroundColor: "#0072ce",
+    borderColor: "#0072ce",
+  },
+  filterText: {
+    color: "#444",
+    fontWeight: "500",
+  },
+  filterTextActive: {
+    color: "white",
+  },
+  clearButton: {
+    backgroundColor: "#fee2e2",
+    borderColor: "#fca5a5",
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  clearText: {
+    color: "#dc2626",
+    fontWeight: "600",
+  },
+  loadingWrapper: {
+    alignItems: "center",
+    paddingVertical: 40,
+  },
+  loadingText: {
+    color: "#666",
+    marginTop: 10,
+  },
+  errorWrapper: {
+    backgroundColor: "#fee2e2",
+    borderRadius: 12,
+    padding: 24,
+    marginHorizontal: 16,
+    marginTop: 20,
+  },
+  errorText: {
+    color: "#dc2626",
+    fontWeight: "bold",
+    textAlign: "center",
+    marginBottom: 12,
+  },
+  retryButton: {
+    backgroundColor: "#dc2626",
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  retryText: {
+    color: "white",
+    fontWeight: "600",
+    textAlign: "center",
+  },
+  card: {
+    backgroundColor: "white",
+    borderRadius: 12,
+    padding: 16,
+    marginHorizontal: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+});

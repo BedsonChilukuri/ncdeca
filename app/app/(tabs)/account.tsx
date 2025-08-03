@@ -14,10 +14,11 @@ import { StorageService } from "@/utils/storage";
 import { useRouter } from "expo-router";
 import { IconSymbol } from "@/components/ui/IconSymbol";
 import { Image } from "expo-image";
+import MaskedView from '@react-native-masked-view/masked-view';
+
 
 export default function GradientBackground() {
   const router = useRouter();
-
   const resetOnboarding = async () => {
     Alert.alert(
       "Reset Onboarding",
@@ -38,68 +39,85 @@ export default function GradientBackground() {
   };
 
   return (
-    <SafeAreaView style={styles.background}>
-      <View>
-        <Text className="text-3xl mx-auto font-bold p-2">Account</Text>
-      </View>
+    <SafeAreaView style={{ flex: 1 }}>
+      {/* Fixed background gradients */}
       <LinearGradient
-        colors={["rgba(0, 114, 206, 0.2)", "#F2F0EF"]}
-        start={{ x: 0, y: -0.2 }}
-        end={{ x: 0, y: 1 }}
-        style={styles.container}
+        colors={["#2b83baff", "#0072CE", "#48b4f7ff"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <LinearGradient
+        colors={["#87CEFA", "#0072CE", "#0072CE"]}
+        locations={[0, 0.5, 1]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+
+      {/* Scrollable content */}
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.scrollContent}
       >
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
-        >
-          <View style={styles.list}>
-            <Image
-              source={require("@/assets/images/nc_bg.png")}
-              style={{
-                width: "92%",
-                height: 200,
-                borderRadius: 20,
-                marginBottom: 10,
-              }}
-              contentFit="cover"
-            />
-            <AccountInfo />
-            <View
-              className="bg-white w-[92%] mt-2"
-              style={styles.settingsContainer}
+        <View style={styles.header}>
+          <Text style={styles.headerText}>Account</Text>
+        </View>
+
+        <View style={styles.list}>
+          {/* Uncomment if you want to show image */}
+          {/* <Image
+            source={require("@/assets/images/nc_bg.png")}
+            style={{
+              width: "92%",
+              height: 200,
+              borderRadius: 20,
+              marginBottom: 10,
+            }}
+            contentFit="cover"
+          /> */}
+
+          <AccountInfo />
+
+          <View>
+            <TouchableOpacity
+              className="flex-row items-center justify-between bg-white mt-10 px-4 py-3 rounded-2xl shadow-sm active:opacity-80"
+              onPress={resetOnboarding}
             >
-              <View>
-                <TouchableOpacity
-                  className="flex-row justify-between items-center"
-                  onPress={resetOnboarding}
-                >
-                  <Text className="text-stone-900 text-lg">Reset App Data</Text>
-                  <IconSymbol name={"chevron.right"} color={"#1c1917"} />
-                </TouchableOpacity>
-              </View>
-            </View>
+              <Text className="text-stone-900 text-base font-medium">Reset App Data</Text>
+              <IconSymbol name="chevron.right" color="#1c1917" size={20} />
+            </TouchableOpacity>
+
           </View>
-        </ScrollView>
-      </LinearGradient>
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  background: {
-    flex: 1,
-    backgroundColor: "#FFFFFF", // White base behind transparent gradient
-  },
-  container: {
-    flex: 1,
-  },
-  scrollView: {
-    flex: 1,
-  },
   scrollContent: {
-    flexGrow: 1,
-    paddingTop: 20,
-    paddingBottom: 30, // Add bottom padding for better spacing
+    paddingTop: 10,
+    paddingBottom: 30,
+    paddingHorizontal: 2,
+  },
+  header: {
+    width: "100%",
+    alignItems: "flex-start",
+    marginBottom: 12,
+  },
+  headerText: {
+    fontSize: 32,
+    fontWeight: "bold",
+    color: "white",
+    paddingHorizontal: 8,
+    marginLeft: 5,
+  },
+  list: {
+    width: "100%",
+    justifyContent: "flex-start",
+    alignItems: "center",
+    marginBottom: 30,
   },
   settingsContainer: {
     padding: 16,
@@ -110,33 +128,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 5,
-  },
-  userDataContainer: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  text: {
-    color: "#000",
-    fontSize: 24,
-    fontFamily: "Figtree",
-    fontWeight: "600",
-    textAlign: "left",
-  },
-  list: {
-    width: "100%",
-    justifyContent: "flex-start",
-    alignItems: "center",
-    marginBottom: 30,
-  },
-  header: {
-    width: "100%",
-    paddingHorizontal: 6, // or whatever spacing you want from left edge
-    alignItems: "flex-start",
-    marginBottom: 5, // spacing before the next centered element
+    width: "92%",
+    marginTop: 8,
   },
 });

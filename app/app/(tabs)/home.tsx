@@ -1,8 +1,9 @@
 import React from "react";
 import { View, StyleSheet, Text, ScrollView } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { SafeAreaView, SafeAreaInsetsContext } from "react-native-safe-area-context";
+import { BlurView } from "expo-blur";
 import Spacer from "@/components/DECA UI/Spacer";
-import { SafeAreaView } from "react-native-safe-area-context";
 import Toolbox from "@/components/DECA UI/HomePage/toolbox";
 import BannerButton from "@/components/DECA UI/BannerButton";
 import WeeklySpotlightCard from "@/components/DECA UI/HomePage/spotlight";
@@ -12,84 +13,71 @@ import LinkGrid from "@/components/DECA UI/LinkGrid";
 
 export default function GradientBackground() {
   return (
-    <SafeAreaView style={styles.background}>
-      <View>
-        <Text className="text-3xl mx-auto font-bold p-2">Home</Text>
-      </View>
+    <SafeAreaView style={{ flex: 1 }}>
+      {/* Full background gradient fixed */}
       <LinearGradient
-        colors={["rgba(0, 114, 206, 0.2)", "#F2F0EF"]}
+        colors={["#2b83baff", "#0072CE", "#48b4f7ff"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={StyleSheet.absoluteFill}
+      />
+
+      {/* Another fixed gradient overlay (optional, or you can combine with above) */}
+      <LinearGradient
+        colors={["#87CEFA", "#0072CE", "#0072CE"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
-        style={styles.container}
-      >
-        <ScrollView className="px-2">
-          <View style={styles.list}>
-            <WeeklySpotlightCard />
-            <Toolbox />
-            <BannerButton
-              imageSource={require("@/assets/images/state-board2.png")}
-              title="Meet Your State Officers!"
-            />
-            <QuickLinks />
-            <Spacer />
-            <LinkGrid />
-            <OnboardingReset />
-          </View>
-        </ScrollView>
-      </LinearGradient>
+        style={StyleSheet.absoluteFill}  // <-- Fill the whole screen, fixed
+      />
+
+      {/* Scrollable content container - transparent background */}
+      <ScrollView contentContainerStyle={styles.scrollContent} style={{ flex: 1 }}>
+        <View style={{ width: "100%", alignItems: "flex-start" }}>
+          <Text style={styles.headerText}>Home</Text>
+        </View>
+
+        <View style={styles.list}>
+          <WeeklySpotlightCard />
+          <Toolbox />
+          <BannerButton
+            imageSource={require("@/assets/images/state-board2.png")}
+            title="Meet Your State Officers!"
+          />
+          <QuickLinks />
+          <Spacer />
+          <LinkGrid />
+          {/*<OnboardingReset />*/}
+        </View>
+        <View style={styles.bottomLine} />
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  background: {
-    flex: 1,
-    backgroundColor: "#FFFFFF", // White base behind transparent gradient
-  },
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "flex-start",
+  scrollContent: {
     paddingTop: 20,
+    paddingHorizontal: 8,
+    alignItems: "center",
   },
-  text: {
-    color: "#000",
-    fontSize: 24,
-    fontFamily: "Figtree",
-    fontWeight: "600",
-    textAlign: "left",
+  headerText: {
+    fontSize: 32,
+    fontWeight: "bold",
+    color: "white",
+    paddingHorizontal: 8,
+    marginLeft: -5,
+    marginBottom: 10,
   },
   list: {
     width: "100%",
-    flex: 1,
     justifyContent: "flex-start",
     alignItems: "center",
   },
-  header: {
+  bottomLine: {
+    height: 1,
+    marginTop: 40,
+    backgroundColor: "white",
     width: "100%",
-    paddingHorizontal: 6, // or whatever spacing you want from left edge
-    alignItems: "flex-start",
-    marginBottom: 5, // spacing before the next centered element
-  },
-  resetButton: {
-    backgroundColor: "#ff6b6b",
-    padding: 12,
-    borderRadius: 8,
-    marginTop: 10,
-  },
-  resetButtonText: {
-    color: "white",
-    textAlign: "center",
-    fontWeight: "600",
-  },
-  image: {
-    marginBottom: 10,
-    shadowColor: "#00000", // iOS shadow color
-    shadowOffset: { width: 0, height: 4 }, // iOS offset
-    shadowOpacity: 0.6, // iOS opacity
-    shadowRadius: 6, // iOS blur radius
-    elevation: 8, // Android shadow
-    overflow: "hidden",
-    borderRadius: 36,
   },
 });
+

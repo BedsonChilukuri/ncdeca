@@ -35,7 +35,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (shouldShowOnboarding !== null && !isCheckingOnboarding) {
       if (shouldShowOnboarding) {
-        router.replace("/onboarding" as any);
+        {/*router.replace("/onboarding" as any)*/ }
       } else {
         router.replace("/(tabs)/home" as any);
       }

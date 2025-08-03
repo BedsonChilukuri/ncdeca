@@ -1,4 +1,5 @@
 import { IconSymbol } from "@/components/ui/IconSymbol";
+import { FontAwesome, FontAwesome5 } from "@expo/vector-icons";
 import { useSegments } from "expo-router";
 import { TabList, Tabs, TabSlot, TabTrigger } from "expo-router/ui";
 import React from "react";
@@ -12,6 +13,11 @@ import "@/global.css";
 // it decides to break
 //
 // - Trevor
+
+//RIP
+// - josh
+
+// Things to chagne before push: the localhost routing to your mac ip, the onboarding reset thing
 
 export default function TabLayout() {
   const segments = useSegments();
@@ -32,19 +38,14 @@ export default function TabLayout() {
             >
               {currentTab === "home" || currentTab === undefined ? (
                 <View className="bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row">
-                  <IconSymbol
-                    name="house.fill"
-                    color="#539df3"
-                    style={{ overflow: "hidden" }}
-                    size={24}
-                  />
+                  <FontAwesome5 name="home" color="#539df3" style={{ overflow: "hidden" }} size={24} />
                   <Text className="text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left">
                     Home
                   </Text>
                 </View>
               ) : (
-                <IconSymbol
-                  name="house.fill"
+                <FontAwesome5
+                  name="home"
                   color="#484C52"
                   style={{ maxWidth: "100%", overflow: "hidden" }}
                   size={24}
@@ -62,8 +63,8 @@ export default function TabLayout() {
             >
               {currentTab === "notifications" ? (
                 <View className="bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row">
-                  <IconSymbol
-                    name="bell.fill"
+                  <FontAwesome5
+                    name="bell"
                     color="#539df3"
                     style={{ overflow: "hidden" }}
                     size={24}
@@ -73,8 +74,8 @@ export default function TabLayout() {
                   </Text>
                 </View>
               ) : (
-                <IconSymbol
-                  name="bell.fill"
+                <FontAwesome5
+                  name="bell"
                   color="#484C52"
                   style={{ maxWidth: "100%", overflow: "hidden" }}
                   size={24}
@@ -92,19 +93,19 @@ export default function TabLayout() {
             >
               {currentTab === "tags" ? (
                 <View className="bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row">
-                  <IconSymbol
-                    name="tag.fill"
+                  <FontAwesome5
+                    name="tags"
                     color="#539df3"
                     style={{ overflow: "hidden" }}
                     size={24}
                   />
                   <Text className="text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left">
-                    Notifications
+                    Tags
                   </Text>
                 </View>
               ) : (
-                <IconSymbol
-                  name="tag.fill"
+                <FontAwesome5
+                  name="tags"
                   color="#484C52"
                   style={{ maxWidth: "100%", overflow: "hidden" }}
                   size={24}
@@ -122,8 +123,8 @@ export default function TabLayout() {
             >
               {currentTab === "account" ? (
                 <View className="bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row">
-                  <IconSymbol
-                    name="person.fill"
+                  <FontAwesome5
+                    name="user"
                     color="#539df3"
                     style={{ overflow: "hidden" }}
                     size={24}
@@ -133,8 +134,33 @@ export default function TabLayout() {
                   </Text>
                 </View>
               ) : (
-                <IconSymbol
-                  name="person.fill"
+                <FontAwesome5
+                  name="user"
+                  color="#484C52"
+                  style={{ maxWidth: "100%", overflow: "hidden" }}
+                  size={24}
+                />
+              )}
+            </TouchableOpacity>
+          </TabTrigger>
+          <TabTrigger name="admin" href="/(tabs)/admin" reset="always" asChild>
+            <TouchableOpacity
+              style={{
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {currentTab === "admin" || currentTab === undefined ? (
+                <View className="bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row">
+                  <FontAwesome5 name="user-lock" color="#539df3" style={{ overflow: "hidden" }} size={24} />
+                  <Text className="text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left">
+                    Admin
+                  </Text>
+                </View>
+              ) : (
+                <FontAwesome5
+                  name="user-lock"
                   color="#484C52"
                   style={{ maxWidth: "100%", overflow: "hidden" }}
                   size={24}

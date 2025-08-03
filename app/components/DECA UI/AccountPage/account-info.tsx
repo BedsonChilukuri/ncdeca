@@ -20,6 +20,8 @@ import InfoButtonCounty from "./infoCounty";
 import InfoButtonAccount from "./infoAccount";
 import { NC_COUNTIES } from "@/constants/Counties";
 import NameTag from "./nametag";
+import { COUNTY_TO_DISTRICT_REGION } from "@/constants/DistrictRegionMap";
+
 
 export default function AccountInfo() {
   const [user, setUser] = useState<User | null>(null);
@@ -28,6 +30,7 @@ export default function AccountInfo() {
   const [editingCounty, setEditingCounty] = useState("");
   const [loading, setLoading] = useState(true);
   const [showCountyModal, setShowCountyModal] = useState(false);
+
 
   const [fontsLoaded] = useFonts({
     "Figtree-Bold": require("@/assets/fonts/Figtree.ttf"),
@@ -61,7 +64,6 @@ export default function AccountInfo() {
       setLoading(false);
     }
   };
-
   const handleSave = async () => {
     if (!user) return;
 
@@ -78,6 +80,7 @@ export default function AccountInfo() {
     }
   };
 
+
   const handleCancel = () => {
     if (user) {
       setEditingName(user.name);
@@ -90,6 +93,15 @@ export default function AccountInfo() {
   const handleCountySelect = (county: string) => {
     setEditingCounty(county);
     setShowCountyModal(false);
+  };
+
+  if (!user) {
+    return <Text>No user data available</Text>;
+  }
+
+  const locationInfo = COUNTY_TO_DISTRICT_REGION[user.county] || {
+    district: "Unknown",
+    region: "Unknown",
   };
 
   // Helper function to capitalize first letter of each word
@@ -167,7 +179,7 @@ export default function AccountInfo() {
               <InfoButtonAccount />
             </View>
             <TypeBox accountType={toTitleCase(user.member_type)} />
-            <LocationBox district="District 1" region="East Region" />
+            <LocationBox district={locationInfo.district} region={locationInfo.region} />
             <TouchableOpacity
               style={styles.editButtonContainer}
               onPress={() => setIsEditing(true)}
@@ -207,7 +219,7 @@ export default function AccountInfo() {
                       style={[
                         styles.countyOptionText,
                         editingCounty === county &&
-                          styles.selectedCountyOptionText,
+                        styles.selectedCountyOptionText,
                       ]}
                     >
                       {county}
