@@ -10,11 +10,6 @@ import { useOnboarding } from "@/contexts/OnboardingContext";
 import { StorageService } from "@/utils/storage";
 import { loginUser } from "@/api/user";
 
-interface LoginCredentials {
-  username: string;
-  password: string;
-}
-
 // Login screen for existing users
 export default function OnboardingLoginScreen() {
   const { completeOnboarding, goToStep } = useOnboarding();
@@ -134,7 +129,7 @@ export default function OnboardingLoginScreen() {
         </Text>
       </TouchableOpacity>
 
-      <TouchableOpacity
+      {/* <TouchableOpacity
         className={`p-4 mt-2 ${isLoggingIn ? "opacity-50" : ""}`}
         onPress={() => {
           // Handle forgot password
@@ -145,7 +140,7 @@ export default function OnboardingLoginScreen() {
         <Text className="text-center text-sm text-gray-500 underline">
           Forgot password?
         </Text>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
     </View>
   );
 }

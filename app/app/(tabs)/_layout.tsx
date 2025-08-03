@@ -38,7 +38,7 @@ export default function TabLayout() {
             >
               {currentTab === "home" || currentTab === undefined ? (
                 <View className="bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row">
-                  <FontAwesome5 name="home" color="#539df3" style={{ overflow: "hidden" }} size={24} />
+                  <FontAwesome5 name="home" color="#539df3" style={{ overflow: "hidden" }} size={20} />
                   <Text className="text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left">
                     Home
                   </Text>
@@ -67,7 +67,7 @@ export default function TabLayout() {
                     name="bell"
                     color="#539df3"
                     style={{ overflow: "hidden" }}
-                    size={24}
+                    size={20}
                   />
                   <Text className="text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left">
                     Notifications
@@ -78,7 +78,7 @@ export default function TabLayout() {
                   name="bell"
                   color="#484C52"
                   style={{ maxWidth: "100%", overflow: "hidden" }}
-                  size={24}
+                  size={20}
                 />
               )}
             </TouchableOpacity>
@@ -97,7 +97,7 @@ export default function TabLayout() {
                     name="tags"
                     color="#539df3"
                     style={{ overflow: "hidden" }}
-                    size={24}
+                    size={20}
                   />
                   <Text className="text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left">
                     Tags
@@ -108,7 +108,7 @@ export default function TabLayout() {
                   name="tags"
                   color="#484C52"
                   style={{ maxWidth: "100%", overflow: "hidden" }}
-                  size={24}
+                  size={20}
                 />
               )}
             </TouchableOpacity>
@@ -127,7 +127,7 @@ export default function TabLayout() {
                     name="user"
                     color="#539df3"
                     style={{ overflow: "hidden" }}
-                    size={24}
+                    size={20}
                   />
                   <Text className="text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left">
                     Account
@@ -138,7 +138,7 @@ export default function TabLayout() {
                   name="user"
                   color="#484C52"
                   style={{ maxWidth: "100%", overflow: "hidden" }}
-                  size={24}
+                  size={20}
                 />
               )}
             </TouchableOpacity>
@@ -153,7 +153,7 @@ export default function TabLayout() {
             >
               {currentTab === "admin" || currentTab === undefined ? (
                 <View className="bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row">
-                  <FontAwesome5 name="user-lock" color="#539df3" style={{ overflow: "hidden" }} size={24} />
+                  <FontAwesome5 name="user-lock" color="#539df3" style={{ overflow: "hidden" }} size={20} />
                   <Text className="text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left">
                     Admin
                   </Text>
@@ -163,7 +163,7 @@ export default function TabLayout() {
                   name="user-lock"
                   color="#484C52"
                   style={{ maxWidth: "100%", overflow: "hidden" }}
-                  size={24}
+                  size={20}
                 />
               )}
             </TouchableOpacity>
