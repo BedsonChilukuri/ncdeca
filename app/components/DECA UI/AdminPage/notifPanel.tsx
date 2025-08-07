@@ -1,11 +1,95 @@
-import React from "react";
-import { View, Text, SafeAreaView, TouchableOpacity, StyleSheet, Dimensions } from "react-native";
+import React, { useState, useEffect } from "react";
+import { View, Text, SafeAreaView, TouchableOpacity, StyleSheet, Dimensions, TextInput, ScrollView, Alert } from "react-native";
 import { useFonts } from "expo-font";
+import { getCurrentUser } from "@/api/user";
+import { getAllAvailableTags } from "@/api/user";
+import { createNotification } from "@/api/notifications";
 
-export default function NotificationPanel({ onCreatePress }) {
+type NotificationPanelProps = {
+    onCreatePress?: () => void;
+};
+
+interface Tag {
+    id: string;
+    name: string;
+    color: string;
+}
+
+export default function NotificationPanel({ onCreatePress }: NotificationPanelProps) {
     const [fontsLoaded] = useFonts({
         "Figtree-Bold": require("@/assets/fonts/Figtree.ttf"),
     });
+
+    // Form state
+    const [title, setTitle] = useState("");
+    const [detail, setDetail] = useState("");
+    const [senderName, setSenderName] = useState("");
+    const [availableTags, setAvailableTags] = useState<Tag[]>([]);
+    const [selectedTags, setSelectedTags] = useState<string[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
+
+    // Load user data and tags on mount
+    useEffect(() => {
+        const loadInitialData = async () => {
+            try {
+                // Get current user to set default sender name
+                const userData = await getCurrentUser();
+                if (userData) {
+                    setSenderName(userData.name);
+                }
+
+                // Get available tags
+                const tags = await getAllAvailableTags();
+                setAvailableTags(tags);
+            } catch (error) {
+                console.error('Error loading initial data:', error);
+            }
+        };
+
+        loadInitialData();
+    }, []);
+
+    const toggleTag = (tagId: string) => {
+        setSelectedTags(prev => 
+            prev.includes(tagId) 
+                ? prev.filter(id => id !== tagId)
+                : [...prev, tagId]
+        );
+    };
+
+    const handleCreateNotification = async () => {
+        if (!title.trim() || !detail.trim() || !senderName.trim()) {
+            Alert.alert("Error", "Please fill in all required fields");
+            return;
+        }
+
+        setIsLoading(true);
+        try {
+            await createNotification(
+                title.trim(),
+                detail.trim(),
+                senderName.trim(),
+                selectedTags
+            );
+
+            Alert.alert("Success", "Notification created successfully!", [
+                { text: "OK", onPress: () => {
+                    // Reset form
+                    setTitle("");
+                    setDetail("");
+                    setSelectedTags([]);
+                    // Keep sender name as it defaults to user's name
+                    
+                    // Call optional callback
+                    onCreatePress?.();
+                }}
+            ]);
+        } catch (error) {
+            Alert.alert("Error", typeof error === 'string' ? error : "Failed to create notification");
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
     if (!fontsLoaded) {
         return null; // Or a spinner/loading placeholder here
@@ -13,16 +97,86 @@ export default function NotificationPanel({ onCreatePress }) {
 
     return (
         <SafeAreaView style={styles.safeArea}>
-            <View style={styles.container}>
-                <Text style={styles.title}>Notification Panel</Text>
+            <ScrollView style={styles.scrollView} contentContainerStyle={styles.container}>
+                <Text style={styles.title}>Create Notification</Text>
                 <Text style={styles.subtitle}>
-                    Create and send notifications to your audience quickly and easily.
+                    Send important updates to your audience
                 </Text>
 
-                <TouchableOpacity style={styles.button} onPress={onCreatePress} activeOpacity={0.7}>
-                    <Text style={styles.buttonText}>Create Notification</Text>
+                {/* Title Field */}
+                <View style={styles.fieldContainer}>
+                    <Text style={styles.fieldLabel}>Title *</Text>
+                    <TextInput
+                        style={styles.textInput}
+                        value={title}
+                        onChangeText={setTitle}
+                        placeholder="Enter notification title"
+                        placeholderTextColor="#999"
+                    />
+                </View>
+
+                {/* Detail Field */}
+                <View style={styles.fieldContainer}>
+                    <Text style={styles.fieldLabel}>Message *</Text>
+                    <TextInput
+                        style={[styles.textInput, styles.textArea]}
+                        value={detail}
+                        onChangeText={setDetail}
+                        placeholder="Enter notification message"
+                        placeholderTextColor="#999"
+                        multiline
+                        numberOfLines={4}
+                    />
+                </View>
+
+                {/* Sender Name Field */}
+                <View style={styles.fieldContainer}>
+                    <Text style={styles.fieldLabel}>Sender Name *</Text>
+                    <TextInput
+                        style={styles.textInput}
+                        value={senderName}
+                        onChangeText={setSenderName}
+                        placeholder="Enter sender name"
+                        placeholderTextColor="#999"
+                    />
+                </View>
+
+                {/* Tags Selection */}
+                <View style={styles.fieldContainer}>
+                    <Text style={styles.fieldLabel}>Target Tags</Text>
+                    <Text style={styles.fieldSubtext}>Select which groups should receive this notification</Text>
+                    <View style={styles.tagsContainer}>
+                        {availableTags.map((tag) => (
+                            <TouchableOpacity
+                                key={tag.id}
+                                style={[
+                                    styles.tagChip,
+                                    selectedTags.includes(tag.id) && styles.tagChipSelected
+                                ]}
+                                onPress={() => toggleTag(tag.id)}
+                            >
+                                <Text style={[
+                                    styles.tagChipText,
+                                    selectedTags.includes(tag.id) && styles.tagChipTextSelected
+                                ]}>
+                                    {tag.name}
+                                </Text>
+                            </TouchableOpacity>
+                        ))}
+                    </View>
+                </View>
+
+                <TouchableOpacity 
+                    style={[styles.button, isLoading && styles.buttonDisabled]} 
+                    onPress={handleCreateNotification}
+                    disabled={isLoading}
+                    activeOpacity={0.7}
+                >
+                    <Text style={styles.buttonText}>
+                        {isLoading ? "Creating..." : "Create Notification"}
+                    </Text>
                 </TouchableOpacity>
-            </View>
+            </ScrollView>
         </SafeAreaView>
     );
 }
@@ -36,12 +190,13 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: "#fff",
     },
-    container: {
+    scrollView: {
         flex: 1,
+    },
+    container: {
         paddingHorizontal: horizontalPadding,
         paddingVertical: 24,
-        justifyContent: "center",
-        alignItems: "center",
+        paddingBottom: 40,
     },
     title: {
         fontFamily: "Figtree-Bold",
@@ -58,17 +213,76 @@ const styles = StyleSheet.create({
         textAlign: "center",
         lineHeight: 22,
     },
+    fieldContainer: {
+        marginBottom: 20,
+    },
+    fieldLabel: {
+        fontFamily: "Figtree-Bold",
+        fontSize: 16,
+        color: "#333",
+        marginBottom: 8,
+    },
+    fieldSubtext: {
+        fontFamily: "Figtree-Bold",
+        fontSize: 14,
+        color: "#666",
+        marginBottom: 12,
+    },
+    textInput: {
+        borderWidth: 1,
+        borderColor: "#ddd",
+        borderRadius: 8,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        fontSize: 16,
+        backgroundColor: "#f9f9f9",
+        fontFamily: "Figtree-Bold",
+    },
+    textArea: {
+        height: 100,
+        textAlignVertical: "top",
+    },
+    tagsContainer: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        gap: 8,
+    },
+    tagChip: {
+        backgroundColor: "#f0f0f0",
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: "#ddd",
+    },
+    tagChipSelected: {
+        backgroundColor: "#539df3",
+        borderColor: "#539df3",
+    },
+    tagChipText: {
+        fontFamily: "Figtree-Bold",
+        fontSize: 14,
+        color: "#333",
+    },
+    tagChipTextSelected: {
+        color: "#fff",
+    },
     button: {
         backgroundColor: "#539df3",
         paddingVertical: 14,
         paddingHorizontal: 32,
         borderRadius: 30,
-        minWidth: "60%",
+        marginTop: 20,
         shadowColor: "#539df3",
         shadowOffset: { width: 0, height: 6 },
         shadowOpacity: 0.3,
         shadowRadius: 10,
         elevation: 6, // For Android shadow
+    },
+    buttonDisabled: {
+        backgroundColor: "#ccc",
+        shadowOpacity: 0,
+        elevation: 0,
     },
     buttonText: {
         fontFamily: "Figtree-Bold",

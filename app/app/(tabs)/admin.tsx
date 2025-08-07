@@ -8,19 +8,16 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import NotificationPanel from "@/components/DECA UI/AdminPage/notifPanel";
-import CreateNotificationModal from "@/components/DECA UI/AdminPage/notificationModal";
-import { useRouter } from "expo-router";
 import { Image } from "expo-image";
 
 export default function GradientBackground() {
-    const router = useRouter();
     const [modalVisible, setModalVisible] = useState(false);
 
     // Open modal when create pressed
     const handleCreatePress = () => setModalVisible(true);
 
     // Handle modal submit
-    const handleSubmitNotification = (notification) => {
+    const handleSubmitNotification = (notification: any) => {
         console.log("Notification to send:", notification);
         setModalVisible(false);
         // TODO: Add backend submission logic here
@@ -69,11 +66,11 @@ export default function GradientBackground() {
             </ScrollView>
 
             {/* Modal Component */}
-            <CreateNotificationModal
+            {/* <CreateNotificationModal
                 visible={modalVisible}
                 onSubmit={handleSubmitNotification}
                 onCancel={handleCancelModal}
-            />
+            /> */}
         </SafeAreaView>
     );
 }

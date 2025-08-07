@@ -81,7 +81,7 @@ export default function Notifications() {
       return notifications;
     }
     return notifications.filter((notification) =>
-      notification.tags.some((tag) => selectedFilters.includes(tag))
+      notification.tags.some((tag) => selectedFilters.includes(tag.name))
     );
   }, [notifications, selectedFilters]);
 
@@ -238,9 +238,9 @@ export default function Notifications() {
                         {notification.tags.map((tag, i) => (
                           <View
                             key={i}
-                            className={`${getTagColor(tag)} px-3 py-1 rounded-full`}
+                            className={`bg-[#${tag.color}] px-3 py-1 rounded-full`}
                           >
-                            <Text className="text-white text-xs font-semibold">{tag}</Text>
+                            <Text className="text-white text-xs font-semibold">{tag.name}</Text>
                           </View>
                         ))}
                       </View>

@@ -2,14 +2,36 @@ import { IconSymbol } from "@/components/ui/IconSymbol";
 import { FontAwesome, FontAwesome5 } from "@expo/vector-icons";
 import { useSegments } from "expo-router";
 import { TabList, Tabs, TabSlot, TabTrigger } from "expo-router/ui";
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
+import { getCurrentUser } from "@/api/user";
 import "@/global.css";
 
 
 export default function TabLayout() {
   const segments = useSegments();
   const currentTab = segments[1]; // Get the current tab from segments
+  const [showAdminTab, setShowAdminTab] = useState(false)
+
+  useEffect(() => {
+    const checkUserPermissions = async () => {
+      try {
+        const userData = await getCurrentUser();
+        if (userData && (userData.member_type === 'state_advisor' || userData.member_type === 'officer')) {
+          setShowAdminTab(true);
+        } else {
+          setShowAdminTab(false);
+        }
+      } catch (error) {
+        console.error('Error checking user permissions:', error);
+        setShowAdminTab(false);
+      }
+    };
+
+    checkUserPermissions();
+  }, []);
+
+
 
   return (
     <Tabs>
@@ -131,7 +153,7 @@ export default function TabLayout() {
               )}
             </TouchableOpacity>
           </TabTrigger>
-          <TabTrigger name="admin" href="/(tabs)/admin" reset="always" asChild>
+          <TabTrigger name="admin" href="/(tabs)/admin" style={{ display: showAdminTab ? 'flex' : 'none' }} asChild>
             <TouchableOpacity
               style={{
                 flex: 1,

@@ -1,3 +1,4 @@
+import { Tag } from "@/api/user";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as React from "react";
@@ -13,7 +14,7 @@ type Notification = {
   icon?: string;
   sender_name: string;
   created_at: string;
-  tags: string[];
+  tags: Tag[];
 };
 
 export default function NotificationDetail() {
@@ -124,10 +125,10 @@ export default function NotificationDetail() {
                   {notification.tags.map((tag, index) => (
                     <View
                       key={index}
-                      className={`${getTagColor(tag)} px-3 py-1 rounded-full`}
+                      className={`bg-[#${tag.color}] px-3 py-1 rounded-full`}
                     >
                       <Text className="text-white text-sm font-semibold">
-                        {tag}
+                        {tag.name}
                       </Text>
                     </View>
                   ))}

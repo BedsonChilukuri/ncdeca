@@ -10,7 +10,6 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import "react-native-reanimated";
-
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { StorageService } from "@/utils/storage";
 
@@ -35,7 +34,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (shouldShowOnboarding !== null && !isCheckingOnboarding) {
       if (shouldShowOnboarding) {
-        {/*router.replace("/onboarding" as any)*/ }
+        router.replace("/onboarding" as any)
       } else {
         router.replace("/(tabs)/home" as any);
       }

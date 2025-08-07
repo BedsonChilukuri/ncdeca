@@ -1,5 +1,5 @@
 import * as API from "@/api"
-import { ensureValidToken } from "@/api/user"
+import { ensureValidToken, Tag } from "@/api/user"
 import { StorageService } from "@/utils/storage"
 
 export interface Notification {
@@ -13,7 +13,7 @@ export interface Notification {
 }
 
 export interface NotificationWithTags extends Notification {
-  tags: string[];
+  tags: Tag[];
   member_types: string[];
 }
 
@@ -109,5 +109,48 @@ export async function getNotificationById(id: string): Promise<NotificationWithT
   } catch (error) {
     console.error('Error fetching notification by ID:', error);
     return null;
+  }
+}
+
+// Create a new notification (admin only)
+export async function createNotification(
+  title: string,
+  detail: string, 
+  sender_name: string,
+  tags: string[] // Array of tag IDs
+): Promise<NotificationWithTags | null> {
+  try {
+    // Ensure valid authentication token
+    const accessToken = await ensureValidToken();
+    if (!accessToken) {
+      throw new Error("User not authenticated");
+    }
+
+    const response = await fetch(API.default.baseUrl + "/notifications", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${accessToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        title: title,
+        detail: detail,
+        description: detail, // Using detail as description for now
+        sender_name: sender_name,
+        tag_ids: tags
+      })
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || "Failed to create notification");
+    }
+
+    const data = await response.json();
+    return data;
+
+  } catch (error) {
+    console.error('Error creating notification:', error);
+    throw error instanceof Error ? error.message : "Failed to create notification";
   }
 }
