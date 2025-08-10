@@ -14,7 +14,6 @@ import { useRouter } from "expo-router";
 import { IconSymbol } from "@/components/ui/IconSymbol";
 import GeneralBackground from "@/components/GeneralBackground";
 
-
 export default function GradientBackground() {
   const router = useRouter();
   const resetOnboarding = async () => {
@@ -69,10 +68,11 @@ export default function GradientBackground() {
               className="flex-row items-center justify-between bg-white mt-10 px-4 py-3 rounded-2xl shadow-sm active:opacity-80"
               onPress={resetOnboarding}
             >
-              <Text className="text-stone-900 text-base font-medium">Reset App Data</Text>
+              <Text className="text-stone-900 text-base font-medium">
+                Reset App Data
+              </Text>
               <IconSymbol name="chevron.right" color="#1c1917" size={20} />
             </TouchableOpacity>
-
           </View>
         </View>
       </ScrollView>

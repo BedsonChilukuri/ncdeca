@@ -4,7 +4,6 @@ import {
   TagWithUserState,
 } from "@/api/user";
 import GeneralBackground from "@/components/GeneralBackground";
-import { LinearGradient } from "expo-linear-gradient";
 import * as React from "react";
 import { useEffect, useState, useMemo } from "react";
 import {
@@ -48,7 +47,7 @@ export default function Tags() {
   const filteredTags = useMemo(() => {
     if (!searchQuery.trim()) return tagsWithState;
     return tagsWithState.filter((tag) =>
-      tag.name.toLowerCase().includes(searchQuery.toLowerCase())
+      tag.name.toLowerCase().includes(searchQuery.toLowerCase()),
     );
   }, [searchQuery, tagsWithState]);
 
@@ -57,7 +56,7 @@ export default function Tags() {
     setUpdating(true);
     try {
       const updatedTags = tagsWithState.map((tag) =>
-        tag.id === tagId ? { ...tag, isActive: !tag.isActive } : tag
+        tag.id === tagId ? { ...tag, isActive: !tag.isActive } : tag,
       );
       setTagsWithState(updatedTags);
 
@@ -80,8 +79,6 @@ export default function Tags() {
 
   const isTagEnabled = (tagId: string) =>
     tagsWithState.find((t) => t.id === tagId)?.isActive || false;
-
-  const activeTagsCount = tagsWithState.filter((tag) => tag.isActive).length;
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
@@ -116,7 +113,10 @@ export default function Tags() {
               <View key={tag.id} style={styles.tagCard}>
                 <View style={styles.tagRow}>
                   <View
-                    style={[styles.tagPill, { backgroundColor: `#${tag.color}` }]}
+                    style={[
+                      styles.tagPill,
+                      { backgroundColor: `#${tag.color}` },
+                    ]}
                   >
                     <Text style={styles.tagPillText}>{tag.name}</Text>
                   </View>
@@ -134,7 +134,7 @@ export default function Tags() {
           ) : (
             <View style={styles.noTagsContainer}>
               <Text style={styles.noTagsText}>
-                No tags found matching "{searchQuery}"
+                No tags found matching &quot;{searchQuery}&quot;
               </Text>
             </View>
           )}
@@ -250,4 +250,3 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 });
-

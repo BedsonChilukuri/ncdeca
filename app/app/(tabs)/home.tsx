@@ -1,7 +1,6 @@
 import React from "react";
 import { View, StyleSheet, Text, ScrollView } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { SafeAreaView, SafeAreaInsetsContext } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 import Spacer from "@/components/DECA UI/Spacer";
 import Toolbox from "@/components/DECA UI/HomePage/toolbox";
 import BannerButton from "@/components/DECA UI/BannerButton";
@@ -16,7 +15,10 @@ export default function Home() {
       <GeneralBackground />
 
       {/* Scrollable content container - transparent background */}
-      <ScrollView contentContainerStyle={styles.scrollContent} style={{ flex: 1 }}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        style={{ flex: 1 }}
+      >
         <View style={{ width: "100%", alignItems: "flex-start" }}>
           <Text style={styles.headerText}>Home</Text>
         </View>
@@ -64,4 +66,3 @@ const styles = StyleSheet.create({
     width: "100%",
   },
 });
-

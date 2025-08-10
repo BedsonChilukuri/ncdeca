@@ -65,19 +65,6 @@ export default function NotificationDetail() {
     });
   };
 
-  const getTagColor = (tag: string) => {
-    switch (tag) {
-      case "ICDC":
-        return "bg-green-500";
-      case "Advisor":
-        return "bg-purple-500";
-      case "Officer":
-        return "bg-red-500";
-      default:
-        return "bg-blue-500";
-    }
-  };
-
   return (
     <SafeAreaView className="flex-1 bg-white" edges={["left", "top", "right"]}>
       <LinearGradient

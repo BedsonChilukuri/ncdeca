@@ -1,4 +1,3 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import * as React from "react";
 import {
@@ -60,14 +59,14 @@ export default function Notifications() {
   useFocusEffect(
     React.useCallback(() => {
       loadData();
-    }, [loadData])
+    }, [loadData]),
   );
 
   const toggleFilter = (filter: string) => {
     setSelectedFilters((prev) =>
       prev.includes(filter)
         ? prev.filter((f) => f !== filter)
-        : [...prev, filter]
+        : [...prev, filter],
     );
   };
 
@@ -82,7 +81,7 @@ export default function Notifications() {
       return notifications;
     }
     return notifications.filter((notification) =>
-      notification.tags.some((tag) => selectedFilters.includes(tag.name))
+      notification.tags.some((tag) => selectedFilters.includes(tag.name)),
     );
   }, [notifications, selectedFilters]);
 
@@ -90,7 +89,7 @@ export default function Notifications() {
     const date = new Date(isoString);
     const now = new Date();
     const diffInHours = Math.floor(
-      (now.getTime() - date.getTime()) / (1000 * 60 * 60)
+      (now.getTime() - date.getTime()) / (1000 * 60 * 60),
     );
 
     if (diffInHours < 1) return "Just now";
@@ -99,7 +98,10 @@ export default function Notifications() {
     return `${diffInDays}d ago`;
   };
 
-  const truncateDescription = (description: string, maxLength: number = 100) => {
+  const truncateDescription = (
+    description: string,
+    maxLength: number = 100,
+  ) => {
     if (description.length <= maxLength) return description;
     let truncateIndex = maxLength;
     while (
@@ -109,19 +111,6 @@ export default function Notifications() {
       truncateIndex++;
     }
     return description.substring(0, truncateIndex).trim() + "...";
-  };
-
-  const getTagColor = (tag: string) => {
-    switch (tag) {
-      case "ICDC":
-        return "bg-green-500";
-      case "Advisor":
-        return "bg-purple-500";
-      case "Officer":
-        return "bg-red-500";
-      default:
-        return "bg-blue-500";
-    }
   };
 
   const handleNotificationPress = (notification: Notification) => {
@@ -219,22 +208,38 @@ export default function Notifications() {
                         marginBottom: 4,
                       }}
                     >
-                      <Text style={{ fontSize: 16, fontWeight: "bold", color: "#000" }}>
+                      <Text
+                        style={{
+                          fontSize: 16,
+                          fontWeight: "bold",
+                          color: "#000",
+                        }}
+                      >
                         {notification.title}
                       </Text>
 
-                      <View style={{ flexDirection: "row", marginLeft: 8, gap: 6 }}>
+                      <View
+                        style={{ flexDirection: "row", marginLeft: 8, gap: 6 }}
+                      >
                         {notification.tags.map((tag, i) => (
                           <View
                             key={i}
                             className={`bg-[#${tag.color}] px-3 py-1 rounded-full`}
                           >
-                            <Text className="text-white text-xs font-semibold">{tag.name}</Text>
+                            <Text className="text-white text-xs font-semibold">
+                              {tag.name}
+                            </Text>
                           </View>
                         ))}
                       </View>
 
-                      <Text style={{ fontSize: 10, color: "#999", marginLeft: "auto" }}>
+                      <Text
+                        style={{
+                          fontSize: 10,
+                          color: "#999",
+                          marginLeft: "auto",
+                        }}
+                      >
                         {formatTime(notification.created_at)}
                       </Text>
                     </View>
@@ -250,7 +255,9 @@ export default function Notifications() {
             {/* No notifications states */}
             {filteredNotifications.length === 0 && (
               <View style={styles.card}>
-                <Text style={{ textAlign: "center", fontSize: 16, color: "#666" }}>
+                <Text
+                  style={{ textAlign: "center", fontSize: 16, color: "#666" }}
+                >
                   {selectedFilters.length > 0
                     ? "No notifications match the selected filters"
                     : "No notifications available"}

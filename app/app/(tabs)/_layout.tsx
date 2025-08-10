@@ -1,5 +1,4 @@
-import { IconSymbol } from "@/components/ui/IconSymbol";
-import { FontAwesome, FontAwesome5 } from "@expo/vector-icons";
+import { FontAwesome5 } from "@expo/vector-icons";
 import { useSegments } from "expo-router";
 import { TabList, Tabs, TabSlot, TabTrigger } from "expo-router/ui";
 import React, { useState, useEffect } from "react";
@@ -7,31 +6,32 @@ import { Text, TouchableOpacity, View } from "react-native";
 import { getCurrentUser } from "@/api/user";
 import "@/global.css";
 
-
 export default function TabLayout() {
   const segments = useSegments();
   const currentTab = segments[1]; // Get the current tab from segments
-  const [showAdminTab, setShowAdminTab] = useState(false)
+  const [showAdminTab, setShowAdminTab] = useState(false);
 
   useEffect(() => {
     const checkUserPermissions = async () => {
       try {
         const userData = await getCurrentUser();
-        if (userData && (userData.member_type === 'state_advisor' || userData.member_type === 'officer')) {
+        if (
+          userData &&
+          (userData.member_type === "state_advisor" ||
+            userData.member_type === "officer")
+        ) {
           setShowAdminTab(true);
         } else {
           setShowAdminTab(false);
         }
       } catch (error) {
-        console.error('Error checking user permissions:', error);
+        console.error("Error checking user permissions:", error);
         setShowAdminTab(false);
       }
     };
 
     checkUserPermissions();
   }, []);
-
-
 
   return (
     <Tabs>
@@ -48,7 +48,12 @@ export default function TabLayout() {
             >
               {currentTab === "home" || currentTab === undefined ? (
                 <View className="bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row">
-                  <FontAwesome5 name="home" color="#539df3" style={{ overflow: "hidden" }} size={20} />
+                  <FontAwesome5
+                    name="home"
+                    color="#539df3"
+                    style={{ overflow: "hidden" }}
+                    size={20}
+                  />
                   <Text className="text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left">
                     Home
                   </Text>
@@ -153,7 +158,12 @@ export default function TabLayout() {
               )}
             </TouchableOpacity>
           </TabTrigger>
-          <TabTrigger name="admin" href="/(tabs)/admin" style={{ display: showAdminTab ? 'flex' : 'none' }} asChild>
+          <TabTrigger
+            name="admin"
+            href="/(tabs)/admin"
+            style={{ display: showAdminTab ? "flex" : "none" }}
+            asChild
+          >
             <TouchableOpacity
               style={{
                 flex: 1,
@@ -163,7 +173,12 @@ export default function TabLayout() {
             >
               {currentTab === "admin" ? (
                 <View className="bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row">
-                  <FontAwesome5 name="user-lock" color="#539df3" style={{ overflow: "hidden" }} size={20} />
+                  <FontAwesome5
+                    name="user-lock"
+                    color="#539df3"
+                    style={{ overflow: "hidden" }}
+                    size={20}
+                  />
                   <Text className="text-xs leading-4 font-medium font-[Poppins-Medium] text-[#539df3] text-left">
                     Admin
                   </Text>

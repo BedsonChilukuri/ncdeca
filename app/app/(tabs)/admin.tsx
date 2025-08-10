@@ -1,90 +1,71 @@
-import React, { useState } from "react";
-import {
-    View,
-    StyleSheet,
-    Text,
-    ScrollView,
-    SafeAreaView,
-} from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import React from "react";
+import { View, StyleSheet, Text, ScrollView, SafeAreaView } from "react-native";
 import NotificationPanel from "@/components/DECA UI/AdminPage/notifPanel";
 import { Image } from "expo-image";
 import GeneralBackground from "@/components/GeneralBackground";
 
 export default function GradientBackground() {
-    const [modalVisible, setModalVisible] = useState(false);
+  return (
+    <SafeAreaView style={{ flex: 1 }}>
+      <GeneralBackground />
 
-    // Open modal when create pressed
-    const handleCreatePress = () => setModalVisible(true);
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.scrollContent}
+      >
+        <View style={styles.header}>
+          <Text style={styles.headerText}>Admin Panel</Text>
+        </View>
 
-    // Handle modal submit
-    const handleSubmitNotification = (notification: any) => {
-        console.log("Notification to send:", notification);
-        setModalVisible(false);
-        // TODO: Add backend submission logic here
-    };
+        <View style={styles.list}>
+          <Image
+            source={require("@/assets/images/nc_bg.png")}
+            style={{
+              width: "105%",
+              height: 200,
+              borderRadius: 20,
+              marginBottom: 10,
+            }}
+            contentFit="cover"
+          />
 
-    // Handle modal cancel
-    const handleCancelModal = () => setModalVisible(false);
+          {/* Pass the create press handler */}
+          <NotificationPanel />
+        </View>
+      </ScrollView>
 
-    return (
-        <SafeAreaView style={{ flex: 1 }}>
-            <GeneralBackground />
-
-            <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent}>
-                <View style={styles.header}>
-                    <Text style={styles.headerText}>Admin Panel</Text>
-                </View>
-
-                <View style={styles.list}>
-                    <Image
-                        source={require("@/assets/images/nc_bg.png")}
-                        style={{
-                            width: "105%",
-                            height: 200,
-                            borderRadius: 20,
-                            marginBottom: 10,
-                        }}
-                        contentFit="cover"
-                    />
-
-                    {/* Pass the create press handler */}
-                    <NotificationPanel onCreatePress={handleCreatePress} />
-                </View>
-            </ScrollView>
-
-            {/* Modal Component */}
-            {/* <CreateNotificationModal
+      {/* Modal Component */}
+      {/* <CreateNotificationModal
                 visible={modalVisible}
                 onSubmit={handleSubmitNotification}
                 onCancel={handleCancelModal}
             /> */}
-        </SafeAreaView>
-    );
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({
-    scrollContent: {
-        paddingTop: 10,
-        paddingBottom: 30,
-        paddingHorizontal: 2,
-    },
-    header: {
-        width: "100%",
-        alignItems: "flex-start",
-        marginBottom: 12,
-    },
-    headerText: {
-        fontSize: 32,
-        fontWeight: "bold",
-        color: "black",
-        paddingHorizontal: 8,
-        marginLeft: 5,
-    },
-    list: {
-        width: "100%",
-        justifyContent: "flex-start",
-        alignItems: "center",
-        marginBottom: 30,
-    },
+  scrollContent: {
+    paddingTop: 10,
+    paddingBottom: 30,
+    paddingHorizontal: 2,
+  },
+  header: {
+    width: "100%",
+    alignItems: "flex-start",
+    marginBottom: 12,
+  },
+  headerText: {
+    fontSize: 32,
+    fontWeight: "bold",
+    color: "black",
+    paddingHorizontal: 8,
+    marginLeft: 5,
+  },
+  list: {
+    width: "100%",
+    justifyContent: "flex-start",
+    alignItems: "center",
+    marginBottom: 30,
+  },
 });

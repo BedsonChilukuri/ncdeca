@@ -1,7 +1,7 @@
 import React from "react";
 import { View, StyleSheet, Text } from "react-native";
 import { useFonts } from "expo-font";
-import { FontAwesome5, FontAwesome } from "@expo/vector-icons";
+import { FontAwesome5 } from "@expo/vector-icons";
 
 export default function QuickLinks() {
   const [fontsLoaded] = useFonts({
@@ -18,8 +18,12 @@ export default function QuickLinks() {
       className="h-20 w-[100%]"
     >
       <Text style={styles.nameText}>Quick Links</Text>
-      <FontAwesome5 name="arrow-down" size={20} color="#00000" className="ml-3 mt-1" />
-
+      <FontAwesome5
+        name="arrow-down"
+        size={20}
+        color="#00000"
+        className="ml-3 mt-1"
+      />
     </View>
   );
 }

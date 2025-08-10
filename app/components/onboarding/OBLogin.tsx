@@ -42,15 +42,14 @@ export default function OnboardingLoginScreen() {
         accountCreated: true,
         userId: result.authData.userId,
       });
-
     } catch (error) {
       console.error("Login error:", error);
       setError(
         typeof error === "string"
           ? error
           : error instanceof Error
-          ? error.message
-          : "Login failed. Please check your credentials."
+            ? error.message
+            : "Login failed. Please check your credentials.",
       );
     } finally {
       setIsLoggingIn(false);
@@ -58,7 +57,7 @@ export default function OnboardingLoginScreen() {
   };
 
   const handleBackToSignup = () => {
-    goToStep(0)
+    goToStep(0);
   };
 
   return (
@@ -125,7 +124,7 @@ export default function OnboardingLoginScreen() {
         disabled={isLoggingIn}
       >
         <Text className="text-center text-base text-blue-500">
-          Don't have an account? Sign up here
+          Don&apos;t have an account? Sign up here
         </Text>
       </TouchableOpacity>
 

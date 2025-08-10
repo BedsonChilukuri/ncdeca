@@ -19,13 +19,20 @@ export default function OnboardingPasswordScreen() {
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
   const [error, setError] = useState("");
   const [isCheckingUsername, setIsCheckingUsername] = useState(false);
-  const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null);
+  const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(
+    null,
+  );
 
   const isPasswordValid = password.length >= 8;
   const passwordsMatch = password === confirmPassword;
   const isUsernameValid = username.length >= 3;
-  const isUsernameAvailableAndValid = isUsernameValid && usernameAvailable === true;
-  const canProceed = isPasswordValid && passwordsMatch && isUsernameAvailableAndValid && password.length > 0;
+  const isUsernameAvailableAndValid =
+    isUsernameValid && usernameAvailable === true;
+  const canProceed =
+    isPasswordValid &&
+    passwordsMatch &&
+    isUsernameAvailableAndValid &&
+    password.length > 0;
 
   // Check username availability when username changes and is valid
   useEffect(() => {
@@ -36,7 +43,7 @@ export default function OnboardingPasswordScreen() {
           const available = await checkUsernameAvailability(username);
           setUsernameAvailable(available);
         } catch (error) {
-          console.error('Error checking username availability:', error);
+          console.error("Error checking username availability:", error);
           setUsernameAvailable(false);
         } finally {
           setIsCheckingUsername(false);
@@ -60,7 +67,11 @@ export default function OnboardingPasswordScreen() {
 
     try {
       // Create user account and get authentication data
-      const result = await createUserAccount({ username, password, ...userData });
+      const result = await createUserAccount({
+        username,
+        password,
+        ...userData,
+      });
       console.log("Account creation result:", result);
 
       // Store authentication data
@@ -131,11 +142,13 @@ export default function OnboardingPasswordScreen() {
         </Text>
       )}
 
-      {isUsernameValid && !isCheckingUsername && usernameAvailable === false && (
-        <Text className="text-red-500 text-sm mb-2.5 text-center">
-          Username is already taken
-        </Text>
-      )}
+      {isUsernameValid &&
+        !isCheckingUsername &&
+        usernameAvailable === false && (
+          <Text className="text-red-500 text-sm mb-2.5 text-center">
+            Username is already taken
+          </Text>
+        )}
 
       {password.length > 0 && !isPasswordValid && (
         <Text className="text-red-500 text-sm mb-2.5 text-center">

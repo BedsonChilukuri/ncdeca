@@ -38,7 +38,7 @@ export default function OnboardingNameScreen() {
       <TouchableOpacity
         className="p-4 mt-5"
         onPress={() => {
-          goToStep(4)
+          goToStep(4);
         }}
       >
         <Text className="text-center text-base text-blue-500 underline">

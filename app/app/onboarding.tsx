@@ -24,7 +24,7 @@ const OnboardingContent = () => {
     case 3:
       return <OnboardingPasswordScreen />;
     case 4:
-      return <OnboardingLoginScreen />
+      return <OnboardingLoginScreen />;
     default:
       return <OnboardingNameScreen />;
   }

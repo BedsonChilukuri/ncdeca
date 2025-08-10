@@ -22,7 +22,6 @@ import { NC_COUNTIES } from "@/constants/Counties";
 import NameTag from "./nametag";
 import { COUNTY_TO_DISTRICT_REGION } from "@/constants/DistrictRegionMap";
 
-
 export default function AccountInfo() {
   const [user, setUser] = useState<User | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -30,7 +29,6 @@ export default function AccountInfo() {
   const [editingCounty, setEditingCounty] = useState("");
   const [loading, setLoading] = useState(true);
   const [showCountyModal, setShowCountyModal] = useState(false);
-
 
   const [fontsLoaded] = useFonts({
     "Figtree-Bold": require("@/assets/fonts/Figtree.ttf"),
@@ -79,7 +77,6 @@ export default function AccountInfo() {
       Alert.alert("Error", "Failed to update account information");
     }
   };
-
 
   const handleCancel = () => {
     if (user) {
@@ -179,7 +176,10 @@ export default function AccountInfo() {
               <InfoButtonAccount />
             </View>
             <TypeBox accountType={toTitleCase(user.member_type)} />
-            <LocationBox district={locationInfo.district} region={locationInfo.region} />
+            <LocationBox
+              district={locationInfo.district}
+              region={locationInfo.region}
+            />
             <TouchableOpacity
               style={styles.editButtonContainer}
               onPress={() => setIsEditing(true)}
@@ -219,7 +219,7 @@ export default function AccountInfo() {
                       style={[
                         styles.countyOptionText,
                         editingCounty === county &&
-                        styles.selectedCountyOptionText,
+                          styles.selectedCountyOptionText,
                       ]}
                     >
                       {county}
