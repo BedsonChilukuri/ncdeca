@@ -10,7 +10,7 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "android.ncdeca.bedson.tech"
+      "bundleIdentifier": "ios.ncdeca.bedson.tech"
     },
     "android": {
       "package": "android.ncdeca.bedson.tech",

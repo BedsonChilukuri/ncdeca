@@ -37,7 +37,7 @@ export default function TabLayout() {
     <Tabs>
       <TabSlot />
       <TabList asChild>
-        <View className="absolute bottom-0 w-full h-20 flex flex-row justify-center px-4 pt-3 pb-6 bg-white items-center rounded-3xl">
+        <View className="absolute bottom-0 w-full h-24 flex flex-row justify-center px-4 pt-3 pb-10 bg-white items-center rounded-3xl">
           <TabTrigger name="home" href="/(tabs)/home" reset="always" asChild>
             <TouchableOpacity
               style={{

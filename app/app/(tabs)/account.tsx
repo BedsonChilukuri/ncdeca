@@ -7,14 +7,12 @@ import {
   TouchableOpacity,
   ScrollView,
 } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import AccountInfo from "@/components/DECA UI/AccountPage/account-info"; // Adjust the import path as necessary
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StorageService } from "@/utils/storage";
 import { useRouter } from "expo-router";
 import { IconSymbol } from "@/components/ui/IconSymbol";
-import { Image } from "expo-image";
-import MaskedView from '@react-native-masked-view/masked-view';
+import GeneralBackground from "@/components/GeneralBackground";
 
 
 export default function GradientBackground() {
@@ -40,20 +38,7 @@ export default function GradientBackground() {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      {/* Fixed background gradients */}
-      <LinearGradient
-        colors={["#2b83baff", "#0072CE", "#48b4f7ff"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={StyleSheet.absoluteFill}
-      />
-      <LinearGradient
-        colors={["#87CEFA", "#0072CE", "#0072CE"]}
-        locations={[0, 0.5, 1]}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
+      <GeneralBackground />
 
       {/* Scrollable content */}
       <ScrollView
@@ -109,7 +94,7 @@ const styles = StyleSheet.create({
   headerText: {
     fontSize: 32,
     fontWeight: "bold",
-    color: "white",
+    color: "black",
     paddingHorizontal: 8,
     marginLeft: 5,
   },

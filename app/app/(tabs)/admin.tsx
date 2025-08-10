@@ -9,6 +9,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import NotificationPanel from "@/components/DECA UI/AdminPage/notifPanel";
 import { Image } from "expo-image";
+import GeneralBackground from "@/components/GeneralBackground";
 
 export default function GradientBackground() {
     const [modalVisible, setModalVisible] = useState(false);
@@ -28,20 +29,7 @@ export default function GradientBackground() {
 
     return (
         <SafeAreaView style={{ flex: 1 }}>
-            {/* Background gradients */}
-            <LinearGradient
-                colors={["#2b83baff", "#0072CE", "#48b4f7ff"]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={StyleSheet.absoluteFill}
-            />
-            <LinearGradient
-                colors={["#87CEFA", "#0072CE", "#0072CE"]}
-                locations={[0, 0.5, 1]}
-                start={{ x: 0.5, y: 0 }}
-                end={{ x: 0.5, y: 1 }}
-                style={StyleSheet.absoluteFill}
-            />
+            <GeneralBackground />
 
             <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent}>
                 <View style={styles.header}>
@@ -89,7 +77,7 @@ const styles = StyleSheet.create({
     headerText: {
         fontSize: 32,
         fontWeight: "bold",
-        color: "white",
+        color: "black",
         paddingHorizontal: 8,
         marginLeft: 5,
     },

@@ -17,6 +17,7 @@ import {
   getNotificationTags,
   NotificationWithTags,
 } from "@/api/notifications";
+import GeneralBackground from "@/components/GeneralBackground";
 
 type Notification = NotificationWithTags;
 
@@ -134,19 +135,7 @@ export default function Notifications() {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      {/* Full background gradient fixed */}
-      <LinearGradient
-        colors={["#2b83baff", "#0072CE", "#48b4f7ff"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={StyleSheet.absoluteFill}
-      />
-      <LinearGradient
-        colors={["#87CEFA", "#0072CE", "#0072CE"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
+      <GeneralBackground />
 
       {/* Scrollable content */}
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -287,7 +276,7 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: "bold",
     paddingHorizontal: 8,
-    color: "white",
+    color: "black",
     alignSelf: "flex-start",
   },
   filtersWrapper: {

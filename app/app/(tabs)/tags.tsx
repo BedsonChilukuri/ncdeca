@@ -3,6 +3,7 @@ import {
   updateUserTags,
   TagWithUserState,
 } from "@/api/user";
+import GeneralBackground from "@/components/GeneralBackground";
 import { LinearGradient } from "expo-linear-gradient";
 import * as React from "react";
 import { useEffect, useState, useMemo } from "react";
@@ -84,13 +85,7 @@ export default function Tags() {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      {/* Background Gradient */}
-      <LinearGradient
-        colors={["#87CEFA", "#0072CE", "#0072CE"]}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
+      <GeneralBackground />
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Header */}
@@ -169,7 +164,7 @@ const styles = StyleSheet.create({
   headerText: {
     fontSize: 32,
     fontWeight: "bold",
-    color: "white",
+    color: "black",
     paddingHorizontal: 8,
     marginLeft: -5,
   },
