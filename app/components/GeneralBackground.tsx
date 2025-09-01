@@ -16,7 +16,7 @@ export default function GeneralBackground() {
 
       {/* Another fixed gradient overlay (optional, or you can combine with above) */}
       <LinearGradient
-        colors={["#87CEFA22", "#0072CE22", "#0072CE22"]}
+        colors={["#87CEFA22", "#0072CE44", "#0072CE22"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
         style={StyleSheet.absoluteFill} // <-- Fill the whole screen, fixed

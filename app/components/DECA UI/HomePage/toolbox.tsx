@@ -1,5 +1,5 @@
 import React from "react";
-import { View, StyleSheet, Dimensions, Text } from "react-native";
+import { View, StyleSheet, Dimensions, Text, TouchableOpacity, Linking } from "react-native";
 import { useFonts } from "expo-font";
 import { FontAwesome5, FontAwesome } from "@expo/vector-icons";
 
@@ -14,9 +14,10 @@ export default function Toolbox() {
   if (!fontsLoaded) {
     return null; // Render nothing until fonts are loaded
   }
+  const quickLink = "https://ncdeca.org/wp-content/uploads/2024/08/The-NC-DECA-Toolbox.pdf"
 
   return (
-    <View
+    <TouchableOpacity onPress={() => Linking.openURL(quickLink)}
       style={[
         styles.circle,
         { width: "100%", height: nametagHeight, flexDirection: "row" },
@@ -27,7 +28,7 @@ export default function Toolbox() {
       <Text style={styles.nameText}>NC DECA Toolbox</Text>
       <View style={{ width: width * 0.05 }} />
       <FontAwesome name="arrow-right" size={15} color="#00000" />
-    </View>
+    </TouchableOpacity>
   );
 }
 

@@ -44,7 +44,15 @@ const LinkButton = ({
           </View>
 
           <View style={styles.textContainer}>
-            <Text style={styles.title}>{title}</Text>
+            <Text
+              style={[
+                styles.title,
+                {
+                  textShadowColor: "#000",
+                  textShadowRadius: 2,
+                },
+              ]}
+            >{title}</Text>
           </View>
         </BlurView>
       </View>
@@ -78,7 +86,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 114, 206, 0.3)",
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 16,
+    borderRadius: 16
   },
   textContainer: {
     alignItems: "center",
@@ -87,9 +95,17 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 20,
-    fontWeight: "600",
+    fontWeight: "bold",
     color: "#fff",
-    fontFamily: "Figtree",
+    textAlign: "center",
+    position: "relative",
+    // Add these properties for the outline effect
+    textShadowColor: "#0072CE",
+    textShadowRadius: 8,
+    textShadowOffset: {
+      width: 1,
+      height: 1,
+    },
   },
   icon: {
     shadowColor: "#000",
