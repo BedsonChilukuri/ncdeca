@@ -8,13 +8,13 @@ import (
 
 // User represents a user in the system
 type User struct {
-	ID             	uuid.UUID `json:"id" db:"id"`
-	Name           	string    `json:"name" db:"name"`
-	Username 		string `json:"username" db:"username"`
-	County         	string    `json:"county" db:"county"`
-	MemberType     	string    `json:"member_type" db:"member_type"`
-	PasswordDigest 	string    `json:"-" db:"password_digest"` // Hidden from JSON responses
-	CreatedAt      	time.Time `json:"created_at" db:"created_at"`
+	ID             	uuid.UUID 	`json:"id" db:"id"`
+	Name           	string    	`json:"name" db:"name"`
+	Username 		string 		`json:"username" db:"username"`
+	County         	string    	`json:"county" db:"county"`
+	MemberType     	string    	`json:"member_type" db:"member_type"`
+	PasswordDigest 	string    	`json:"-" db:"password_digest"` // Hidden from JSON responses
+	CreatedAt      	time.Time 	`json:"created_at" db:"created_at"`
 }
 
 // UserTag represents the many-to-many relationship between users and tags

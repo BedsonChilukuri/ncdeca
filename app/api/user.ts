@@ -365,6 +365,7 @@ export async function updateUserTags(tagIds: string[]): Promise<User | null> {
 			},
 			body: JSON.stringify({
 				name: userData.name,
+				username: userData.username,
 				county: userData.county,
 				tag_ids: tagIds
 			})
