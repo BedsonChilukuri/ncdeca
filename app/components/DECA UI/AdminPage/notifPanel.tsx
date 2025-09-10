@@ -32,6 +32,7 @@ export default function NotificationPanel() {
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isRemoveModalVisble, setIsRemoveModalVisible] = useState(false);
 
   // Load user data and tags on mount
   useEffect(() => {
@@ -61,6 +62,9 @@ export default function NotificationPanel() {
         : [...prev, tagId],
     );
   };
+  const handleRemoveNotification = async () => {
+    setIsRemoveModalVisible(true);
+  }
 
   const handleCreateNotification = async () => {
     if (!title.trim() || !detail.trim() || !senderName.trim()) {
@@ -191,6 +195,17 @@ export default function NotificationPanel() {
             {isLoading ? "Creating..." : "Create Notification"}
           </Text>
         </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.button2, isLoading && styles.buttonDisabled]}
+          onPress={handleRemoveNotification}
+          disabled={isLoading}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.buttonText}>
+            Delete Notification(s)
+          </Text>
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
@@ -289,6 +304,19 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     marginTop: 20,
     shadowColor: "#539df3",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 6, // For Android shadow
+  },
+
+  button2: {
+    backgroundColor: "#FF0000",
+    paddingVertical: 14,
+    paddingHorizontal: 32,
+    borderRadius: 30,
+    marginTop: 20,
+    shadowColor: "#FF0000",
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.3,
     shadowRadius: 10,
