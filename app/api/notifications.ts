@@ -55,6 +55,31 @@ export async function getUserNotifications(): Promise<NotificationWithTags[]> {
   }
 }
 
+export async function getAllNotifications(): Promise<NotificationWithTags[]> {
+  try {
+    const accessToken = await ensureValidToken();
+    if (!accessToken) return [];
+
+    // Use a different endpoint that bypasses tag filtering
+    const response = await fetch(`${API.default.baseUrl}/notifications`, {
+      headers: {
+        "Authorization": `Bearer ${accessToken}`,
+        "Content-Type": "application/json"
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch notifications");
+    }
+
+    const data = await response.json();
+    return Array.isArray(data) ? data : data.notifications || [];
+  } catch (error) {
+    console.error("Error fetching all notifications:", error);
+    return [];
+  }
+}
+
 // Get all available notification tags for filtering
 export async function getNotificationTags(): Promise<string[]> {
   try {
@@ -115,7 +140,7 @@ export async function getNotificationById(id: string): Promise<NotificationWithT
 // Create a new notification (admin only)
 export async function createNotification(
   title: string,
-  detail: string, 
+  detail: string,
   sender_name: string,
   tags: string[] // Array of tag IDs
 ): Promise<NotificationWithTags | null> {
@@ -152,5 +177,33 @@ export async function createNotification(
   } catch (error) {
     console.error('Error creating notification:', error);
     throw error instanceof Error ? error.message : "Failed to create notification";
+  }
+}
+
+export async function deleteNotification(notificationId: string): Promise<boolean> {
+  try {
+    const accessToken = await ensureValidToken();
+    if (!accessToken) {
+      throw new Error("User not authenticated");
+    }
+
+    // Fix: Add the notificationId to the URL path
+    const response = await fetch(`${API.default.baseUrl}/notifications/${notificationId}`, {
+      method: "DELETE",
+      headers: {
+        "Authorization": `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to delete notification");
+    }
+
+    return true;
+
+  } catch (error) {
+    console.error('Error deleting notification:', error);
+    return false;
   }
 }
