@@ -13,7 +13,7 @@ import {
 import { useFonts } from "expo-font";
 import { getCurrentUser, getAllAvailableTags } from "@/api/user";
 import { createNotification } from "@/api/notifications";
-
+import DeleteModal from "./deleteModal";
 interface Tag {
   id: string;
   name: string;
@@ -21,6 +21,7 @@ interface Tag {
 }
 
 export default function NotificationPanel() {
+  const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
   const [fontsLoaded] = useFonts({
     "Figtree-Bold": require("@/assets/fonts/Figtree.ttf"),
   });
@@ -198,7 +199,11 @@ export default function NotificationPanel() {
 
         <TouchableOpacity
           style={[styles.button2, isLoading && styles.buttonDisabled]}
-          onPress={handleRemoveNotification}
+          onPress={() => {
+            console.log('Delete button pressed');  // Add this
+            setIsDeleteModalVisible(true);
+            console.log('isDeleteModalVisible:', true);  // Add this
+          }}
           disabled={isLoading}
           activeOpacity={0.7}
         >
@@ -207,7 +212,15 @@ export default function NotificationPanel() {
           </Text>
         </TouchableOpacity>
       </ScrollView>
-    </SafeAreaView>
+      <DeleteModal
+        isVisible={isDeleteModalVisible}
+        onClose={() => setIsDeleteModalVisible(false)}
+        onDeleteSuccess={() => {
+          // Optional: Refresh your data after deletion
+          setIsDeleteModalVisible(false);
+        }}
+      />
+    </SafeAreaView >
   );
 }
 

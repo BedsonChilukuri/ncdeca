@@ -219,7 +219,7 @@ export default function AccountInfo() {
                       style={[
                         styles.countyOptionText,
                         editingCounty === county &&
-                          styles.selectedCountyOptionText,
+                        styles.selectedCountyOptionText,
                       ]}
                     >
                       {county}
