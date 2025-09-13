@@ -17,6 +17,19 @@ type Notification = {
   tags: Tag[];
 };
 
+const getTagColor = (tag: string) => {
+  switch (tag) {
+    case "ICDC":
+      return "bg-green-500";
+    case "Advisor":
+      return "bg-purple-500";
+    case "Officer":
+      return "bg-red-500";
+    default:
+      return "bg-blue-500";
+  }
+};
+
 export default function NotificationDetail() {
   const params = useLocalSearchParams();
   const router = useRouter();
@@ -74,7 +87,7 @@ export default function NotificationDetail() {
         style={{ height: "100%" }}
       >
         {/* Header */}
-        <View className="flex-row items-center justify-between px-4 py-3 bg-white/80">
+        <View className="flex-row items-center justify-between px-4 py-3 bg-white">
           <TouchableOpacity
             onPress={() => router.back()}
             className="mr-4 p-2 float-start"
@@ -107,20 +120,22 @@ export default function NotificationDetail() {
                   {notification.detail}
                 </Text>
 
-                {/* Tags */}
-                <View className="flex-row gap-x-2 mb-3">
-                  {notification.tags.map((tag, index) => (
-                    <View
-                      key={index}
-                      className={`bg-[#${tag.color}] px-3 py-1 rounded-full`}
-                    >
-                      <Text className="text-white text-sm font-semibold">
-                        {tag.name}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
               </View>
+            </View>
+
+            {/* Tags */}
+            <View className="flex-row flex-wrap gap-x-2 gap-y-2 mb-3">
+              {notification.tags.map((tag, index) => (
+                <View
+                  key={index}
+                  className={`px-3 py-1 rounded-full`}
+                  style={{backgroundColor: `#${tag.color}`}}
+                >
+                  <Text className="text-white text-sm font-semibold">
+                    {tag.name}
+                  </Text>
+                </View>
+              ))}
             </View>
 
             {/* Description */}
