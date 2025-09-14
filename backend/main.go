@@ -11,12 +11,12 @@ import (
 	"github.com/joho/godotenv"
 )
 
-const version = "0.1.0"
+const version = "0.1.1"
 
 func main() {
 	log.Printf("Starting NC DECA backend on version: %s", version)
 
-	if godotenv.Load(".env") != nil && os.Getenv("PROD") != "true" {
+	if godotenv.Load(".env") != nil && os.Getenv("GIN_MODE") != "release" {
 		log.Fatal("Error loading .env file")
 	}
 

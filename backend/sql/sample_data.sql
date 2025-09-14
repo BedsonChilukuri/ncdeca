@@ -10,9 +10,9 @@
 INSERT INTO tags (id, name, color) VALUES 
     (gen_random_uuid(), 'Technology', 'FF5733'),
     (gen_random_uuid(), 'Leadership', '3498DB'),
-    (gen_random_uuid(), 'Community Service', '2ECC71'),
+    (gen_random_uuid(), 'Management', '2ECC71'),
     (gen_random_uuid(), 'Business', 'F39C12'),
-    (gen_random_uuid(), 'Agriculture', '8E44AD');
+    (gen_random_uuid(), 'Finance', '8E44AD');
 
 -- Insert two default notifications from Trevor Bedson
 INSERT INTO notifications (title, detail, description, icon, sender_name) VALUES 

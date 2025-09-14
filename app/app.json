@@ -10,7 +10,12 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "tech.hiant.temp-ncdeca"
+      "bundleIdentifier": "tech.hiant.temp-ncdeca",
+      "buildNumber": "1",
+      "config": {
+        "usesPushNotifications": true,
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "tech.hiant.temp-ncdeca",

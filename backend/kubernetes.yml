@@ -133,10 +133,7 @@ spec:
               memory: "1Gi"
           env:
             - name: POSTGRES_USER
-              valueFrom:
-                secretKeyRef:
-                  name: postgres-secret
-                  key: POSTGRES_USER
+              value: ncdeca-user
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
