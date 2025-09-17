@@ -18,7 +18,7 @@
       }
     },
     "android": {
-      "package": "tech.hiant.temp-ncdeca",
+      "package": "tech.hiant.temp_ncdeca",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
@@ -41,7 +41,9 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-font",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true

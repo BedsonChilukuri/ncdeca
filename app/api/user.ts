@@ -39,7 +39,7 @@ export async function refreshAccessToken(): Promise<boolean> {
 		return true;
 
 	} catch (error) {
-		console.error('Error refreshing access token:', error);
+		console.log('Error refreshing access token:', error);
 		// Clear auth data if refresh fails
 		await StorageService.clearAuthData();
 		return false;
@@ -262,7 +262,7 @@ export async function loginUser(username: string, password: string): Promise<Cre
 		};
 
 	} catch (error) {
-		console.error('Login error:', error);
+		console.log('Login error:', error);
 		throw error instanceof Error ? error.message : "Login failed";
 	}
 }
