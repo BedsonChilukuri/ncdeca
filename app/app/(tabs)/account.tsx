@@ -35,6 +35,25 @@ export default function GradientBackground() {
     );
   };
 
+  const logOut = async () => {
+    Alert.alert(
+      "Log Out",
+      "This will log you out and send you back to the onboarding process. Continue?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Log Out",
+          style: "destructive",
+          onPress: async () => {
+            await StorageService.resetOnboarding();
+            await StorageService.clearAuthData(); // Clear authentication data as well
+            router.replace("/onboarding" as any);
+          },
+        },
+      ],
+    );
+  };
+
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <GeneralBackground />
@@ -63,13 +82,22 @@ export default function GradientBackground() {
 
           <AccountInfo />
 
-          <View>
+          <View className="flex-row gap-x-5">
             <TouchableOpacity
               className="flex-row items-center justify-between bg-white mt-10 px-4 py-3 rounded-2xl shadow-sm active:opacity-80"
               onPress={resetOnboarding}
             >
               <Text className="text-stone-900 text-base font-medium">
                 Reset App Data
+              </Text>
+              <IconSymbol name="chevron.right" color="#1c1917" size={20} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-row items-center justify-between bg-white mt-10 px-4 py-3 rounded-2xl shadow-sm active:opacity-80"
+              onPress={logOut}
+            >
+              <Text className="text-stone-900 text-base font-medium">
+                Log out
               </Text>
               <IconSymbol name="chevron.right" color="#1c1917" size={20} />
             </TouchableOpacity>

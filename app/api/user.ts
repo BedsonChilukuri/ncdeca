@@ -464,7 +464,7 @@ export async function updateCurrentUser(name: string, username: string, county: 
 		const updatedUser = await updateResponse.json();
 		
 		// Update local storage with new user data
-		await StorageService.updateOnboardingStep(0, {
+		await StorageService.completeOnboarding({
 			name: updatedUser.name,
 			county: updatedUser.county,
 			memberType: updatedUser.memberType,

@@ -14,7 +14,6 @@ export function IconSymbol({
   style?: StyleProp<ViewStyle>;
   weight?: SymbolWeight;
 }) {
-  console.log(name);
   return (
     <SymbolView
       weight={weight}

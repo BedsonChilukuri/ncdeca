@@ -48,7 +48,7 @@ export default function AccountInfo() {
         setEditingCounty(userData.county);
 
         // Also update local storage with member type
-        await StorageService.updateOnboardingStep(0, {
+        await StorageService.completeOnboarding({
           name: userData.name,
           county: userData.county,
           memberType: userData.member_type,
