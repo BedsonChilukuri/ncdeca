@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
-  SafeAreaView,
   TouchableOpacity,
   StyleSheet,
   Dimensions,
@@ -14,6 +13,7 @@ import { useFonts } from "expo-font";
 import { getCurrentUser, getAllAvailableTags } from "@/api/user";
 import { createNotification } from "@/api/notifications";
 import DeleteModal from "./deleteModal";
+import { SafeAreaView } from "react-native-safe-area-context";
 interface Tag {
   id: string;
   name: string;
@@ -33,7 +33,6 @@ export default function NotificationPanel() {
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [isRemoveModalVisble, setIsRemoveModalVisible] = useState(false);
 
   // Load user data and tags on mount
   useEffect(() => {
@@ -63,9 +62,6 @@ export default function NotificationPanel() {
         : [...prev, tagId],
     );
   };
-  const handleRemoveNotification = async () => {
-    setIsRemoveModalVisible(true);
-  }
 
   const handleCreateNotification = async () => {
     if (!title.trim() || !detail.trim() || !senderName.trim()) {
@@ -200,16 +196,14 @@ export default function NotificationPanel() {
         <TouchableOpacity
           style={[styles.button2, isLoading && styles.buttonDisabled]}
           onPress={() => {
-            console.log('Delete button pressed');  // Add this
+            console.log("Delete button pressed"); // Add this
             setIsDeleteModalVisible(true);
-            console.log('isDeleteModalVisible:', true);  // Add this
+            console.log("isDeleteModalVisible:", true); // Add this
           }}
           disabled={isLoading}
           activeOpacity={0.7}
         >
-          <Text style={styles.buttonText}>
-            Delete Notification(s)
-          </Text>
+          <Text style={styles.buttonText}>Delete Notification(s)</Text>
         </TouchableOpacity>
       </ScrollView>
       <DeleteModal
@@ -220,7 +214,7 @@ export default function NotificationPanel() {
           setIsDeleteModalVisible(false);
         }}
       />
-    </SafeAreaView >
+    </SafeAreaView>
   );
 }
 

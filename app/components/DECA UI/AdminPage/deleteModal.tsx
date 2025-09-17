@@ -22,8 +22,14 @@ interface DeleteModalProps {
   onDeleteSuccess?: () => void;
 }
 
-export default function DeleteModal({ isVisible, onClose, onDeleteSuccess }: DeleteModalProps) {
-  const [notifications, setNotifications] = React.useState<NotificationWithTags[]>([]);
+export default function DeleteModal({
+  isVisible,
+  onClose,
+  onDeleteSuccess,
+}: DeleteModalProps) {
+  const [notifications, setNotifications] = React.useState<
+    NotificationWithTags[]
+  >([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -51,7 +57,7 @@ export default function DeleteModal({ isVisible, onClose, onDeleteSuccess }: Del
     const date = new Date(isoString);
     const now = new Date();
     const diffInHours = Math.floor(
-      (now.getTime() - date.getTime()) / (1000 * 60 * 60)
+      (now.getTime() - date.getTime()) / (1000 * 60 * 60),
     );
 
     if (diffInHours < 1) return "Just now";
@@ -67,7 +73,7 @@ export default function DeleteModal({ isVisible, onClose, onDeleteSuccess }: Del
       [
         {
           text: "Keep",
-          style: "cancel"
+          style: "cancel",
         },
         {
           text: "Delete",
@@ -76,8 +82,8 @@ export default function DeleteModal({ isVisible, onClose, onDeleteSuccess }: Del
             try {
               const success = await deleteNotification(notificationId);
               if (success) {
-                setNotifications(current =>
-                  current.filter(n => n.id !== notificationId)
+                setNotifications((current) =>
+                  current.filter((n) => n.id !== notificationId),
                 );
                 if (onDeleteSuccess) {
                   onDeleteSuccess();
@@ -86,11 +92,15 @@ export default function DeleteModal({ isVisible, onClose, onDeleteSuccess }: Del
                 Alert.alert("Error", "Failed to delete notification");
               }
             } catch (error) {
-              Alert.alert("Error", "You don't have permission to delete this notification");
+              console.log(error);
+              Alert.alert(
+                "Error",
+                "You don't have permission to delete this notification",
+              );
             }
-          }
-        }
-      ]
+          },
+        },
+      ],
     );
   };
 
@@ -138,7 +148,13 @@ export default function DeleteModal({ isVisible, onClose, onDeleteSuccess }: Del
                           style={{ width: 48, height: 48, borderRadius: 8 }}
                         />
                         <View style={{ flex: 1 }}>
-                          <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 4 }}>
+                          <View
+                            style={{
+                              flexDirection: "row",
+                              alignItems: "center",
+                              marginBottom: 4,
+                            }}
+                          >
                             <Text style={styles.notificationTitle}>
                               {notification.title}
                             </Text>
@@ -181,32 +197,32 @@ export default function DeleteModal({ isVisible, onClose, onDeleteSuccess }: Del
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "center",
+    alignItems: "center",
   },
   modalContent: {
-    backgroundColor: 'white',
+    backgroundColor: "white",
     borderRadius: 16,
-    width: '90%',
+    width: "90%",
     maxWidth: 500,
-    maxHeight: '80%',
-    overflow: 'hidden',
+    maxHeight: "80%",
+    overflow: "hidden",
   },
   modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: "#e5e7eb",
   },
   closeButton: {
     padding: 8,
   },
   closeButtonText: {
     fontSize: 20,
-    color: '#666',
+    color: "#666",
   },
   scrollContent: {
     paddingHorizontal: 12,
@@ -254,8 +270,8 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   cardWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginHorizontal: 4,
   },
   card: {
@@ -269,17 +285,17 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   deleteButton: {
-    backgroundColor: '#fee2e2',
+    backgroundColor: "#fee2e2",
     padding: 8,
     borderRadius: 8,
     marginLeft: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     height: 40,
   },
   deleteButtonText: {
     fontSize: 16,
-    color: '#dc2626',
+    color: "#dc2626",
   },
   notificationTitle: {
     fontSize: 16,

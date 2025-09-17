@@ -1,8 +1,9 @@
 import React from "react";
-import { View, StyleSheet, Text, ScrollView, SafeAreaView } from "react-native";
+import { View, StyleSheet, Text, ScrollView } from "react-native";
 import NotificationPanel from "@/components/DECA UI/AdminPage/notifPanel";
 import { Image } from "expo-image";
 import GeneralBackground from "@/components/GeneralBackground";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function GradientBackground() {
   return (

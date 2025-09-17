@@ -17,19 +17,6 @@ type Notification = {
   tags: Tag[];
 };
 
-const getTagColor = (tag: string) => {
-  switch (tag) {
-    case "ICDC":
-      return "bg-green-500";
-    case "Advisor":
-      return "bg-purple-500";
-    case "Officer":
-      return "bg-red-500";
-    default:
-      return "bg-blue-500";
-  }
-};
-
 export default function NotificationDetail() {
   const params = useLocalSearchParams();
   const router = useRouter();
@@ -119,7 +106,6 @@ export default function NotificationDetail() {
                 <Text className="text-lg font-semibold text-gray-700 mb-2">
                   {notification.detail}
                 </Text>
-
               </View>
             </View>
 
@@ -129,7 +115,7 @@ export default function NotificationDetail() {
                 <View
                   key={index}
                   className={`px-3 py-1 rounded-full`}
-                  style={{backgroundColor: `#${tag.color}`}}
+                  style={{ backgroundColor: `#${tag.color}` }}
                 >
                   <Text className="text-white text-sm font-semibold">
                     {tag.name}

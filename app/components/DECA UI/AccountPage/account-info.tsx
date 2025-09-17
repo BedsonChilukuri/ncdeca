@@ -66,7 +66,11 @@ export default function AccountInfo() {
     if (!user) return;
 
     try {
-      const updatedUser = await updateCurrentUser(editingName, user.username, editingCounty);
+      const updatedUser = await updateCurrentUser(
+        editingName,
+        user.username,
+        editingCounty,
+      );
 
       if (updatedUser) {
         setUser(updatedUser);
@@ -219,7 +223,7 @@ export default function AccountInfo() {
                       style={[
                         styles.countyOptionText,
                         editingCounty === county &&
-                        styles.selectedCountyOptionText,
+                          styles.selectedCountyOptionText,
                       ]}
                     >
                       {county}

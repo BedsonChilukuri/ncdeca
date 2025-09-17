@@ -52,7 +52,9 @@ const LinkButton = ({
                   textShadowRadius: 2,
                 },
               ]}
-            >{title}</Text>
+            >
+              {title}
+            </Text>
           </View>
         </BlurView>
       </View>
@@ -86,7 +88,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 114, 206, 0.3)",
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 16
+    borderRadius: 16,
   },
   textContainer: {
     alignItems: "center",
