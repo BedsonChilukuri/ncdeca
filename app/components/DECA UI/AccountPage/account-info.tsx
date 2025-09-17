@@ -66,7 +66,7 @@ export default function AccountInfo() {
     if (!user) return;
 
     try {
-      const updatedUser = await updateCurrentUser(editingName, editingCounty);
+      const updatedUser = await updateCurrentUser(editingName, user.username, editingCounty);
 
       if (updatedUser) {
         setUser(updatedUser);
