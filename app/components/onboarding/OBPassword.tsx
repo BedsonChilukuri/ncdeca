@@ -119,8 +119,11 @@ export default function OnboardingPasswordScreen() {
         onChangeText={setPassword}
         secureTextEntry
         placeholderTextColor="#999"
+        textContentType="none"  // This disables the password suggestion
+        autoComplete="off"      // This disables autofill
       />
 
+      {/* Confirm password input */}
       <TextInput
         className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
         placeholder="Confirm password"
@@ -128,7 +131,10 @@ export default function OnboardingPasswordScreen() {
         onChangeText={setConfirmPassword}
         secureTextEntry
         placeholderTextColor="#999"
+        textContentType="none"  // This disables the password suggestion
+        autoComplete="off"      // This disables autofill
       />
+
 
       {username.length > 0 && !isUsernameValid && (
         <Text className="text-red-500 text-sm mb-2.5 text-center">
