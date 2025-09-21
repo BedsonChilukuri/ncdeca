@@ -122,6 +122,8 @@ export default function Notifications() {
     });
   };
 
+  console.log(notifications[0].tags)
+
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <GeneralBackground />
@@ -216,21 +218,6 @@ export default function Notifications() {
                         {notification.title}
                       </Text>
 
-                      <View
-                        style={{ flexDirection: "row", marginLeft: 8, gap: 6 }}
-                      >
-                        {notification.tags.map((tag, i) => (
-                          <View
-                            key={i}
-                            className={`bg-[#${tag.color}] px-3 py-1 rounded-full`}
-                          >
-                            <Text className="text-white text-xs font-semibold">
-                              {tag.name}
-                            </Text>
-                          </View>
-                        ))}
-                      </View>
-
                       <Text
                         style={{
                           fontSize: 10,
@@ -240,6 +227,22 @@ export default function Notifications() {
                       >
                         {formatTime(notification.created_at)}
                       </Text>
+                    </View>
+
+                    <View
+                      style={{ flexDirection: "row", marginLeft: 8, gap: 6 }}
+                    >
+                      {notification.tags.map((tag, i) => (
+                        <View
+                          key={i}
+                          className={`px-3 py-1 rounded-full`}
+                          style={{ backgroundColor: "#" + tag.color }}
+                        >
+                          <Text className="text-white text-xs font-semibold">
+                            {tag.name}
+                          </Text>
+                        </View>
+                      ))}
                     </View>
 
                     <Text style={{ fontSize: 14, color: "#444" }}>
