@@ -440,7 +440,6 @@ export async function updateCurrentUser(name: string, username: string, county: 
 		}
 
 		// Extract tag IDs from current user's tags
-		console.log(currentUser)
 		const tagIds = currentUser.tags.map(tag => tag.id);
 
 		// Update user with new information

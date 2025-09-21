@@ -25,7 +25,7 @@ const WeeklySpotlightCard = () => {
 
       {/* Text section */}
       <View style={styles.textContainer}>
-        <Text style={styles.title}>Weekly Spotlight</Text>
+        <Text style={styles.title}>Monthly Spotlight</Text>
         <Text style={styles.subtitle}>North Carolina DECA App Launches!</Text>
       </View>
     </View>

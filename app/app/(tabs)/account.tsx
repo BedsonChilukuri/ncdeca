@@ -13,6 +13,7 @@ import { StorageService } from "@/utils/storage";
 import { useRouter } from "expo-router";
 import { IconSymbol } from "@/components/ui/IconSymbol";
 import GeneralBackground from "@/components/GeneralBackground";
+import NahVal from "@/components/TrapezoidHeader";
 
 export default function GradientBackground() {
   const router = useRouter();
@@ -63,6 +64,7 @@ export default function GradientBackground() {
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
       >
+        <NahVal title="Account Info" />
 
         <View style={styles.list}>
           {/* Uncomment if you want to show image */}

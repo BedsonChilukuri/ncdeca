@@ -17,6 +17,7 @@ import {
   NotificationWithTags,
 } from "@/api/notifications";
 import GeneralBackground from "@/components/GeneralBackground";
+import NahVal from "@/components/TrapezoidHeader";
 
 type Notification = NotificationWithTags;
 
@@ -122,7 +123,6 @@ export default function Notifications() {
     });
   };
 
-  console.log(notifications[0].tags)
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
@@ -130,6 +130,7 @@ export default function Notifications() {
 
       {/* Scrollable content */}
       <ScrollView contentContainerStyle={styles.scrollContent}>
+        <NahVal title="Notifications" />
 
 
         {/* Filters */}
@@ -194,10 +195,10 @@ export default function Notifications() {
                 style={styles.card}
               >
                 <View style={{ flexDirection: "row", gap: 12 }}>
-                  <Image
+                  {/*<Image
                     source={require("../../assets/images/deca-diamond.jpg")}
                     style={{ width: 48, height: 48, borderRadius: 8 }}
-                  />
+                  />*/}
 
                   <View style={{ flex: 1 }}>
                     <View
@@ -230,7 +231,13 @@ export default function Notifications() {
                     </View>
 
                     <View
-                      style={{ flexDirection: "row", marginLeft: 8, gap: 6 }}
+                      style={{
+                        flexDirection: "row",
+                        flexWrap: "wrap",
+                        marginTop: 5,
+                        gap: 6,
+                        maxWidth: "100%", // Ensures tags don't overflow container
+                      }}
                     >
                       {notification.tags.map((tag, i) => (
                         <View
@@ -245,8 +252,19 @@ export default function Notifications() {
                       ))}
                     </View>
 
-                    <Text style={{ fontSize: 14, color: "#444" }}>
+                    <Text style={{ fontSize: 14, color: "#444", marginTop: 10, marginLeft: 3 }}>
                       {truncateDescription(notification.description)}
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontWeight: "bold",
+                        color: "gray",
+                        marginTop: 14,
+                        marginLeft: 3,
+                      }}
+                    >
+                      From: {notification.sender_name}
                     </Text>
                   </View>
                 </View>

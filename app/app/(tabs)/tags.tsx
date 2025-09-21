@@ -16,6 +16,7 @@ import {
   StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import NahVal from "@/components/TrapezoidHeader";
 
 export default function Tags() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -85,6 +86,7 @@ export default function Tags() {
       <GeneralBackground />
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
+        <NahVal title="Tags" />
         {/* Header */}
 
         {/* Search Bar */}
@@ -153,6 +155,7 @@ export default function Tags() {
 const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 40,
+    paddingTop: 20,
   },
   header: {
     paddingTop: 20,
