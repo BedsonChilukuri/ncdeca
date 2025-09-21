@@ -141,6 +141,7 @@ export async function getNotificationById(id: string): Promise<NotificationWithT
 export async function createNotification(
   title: string,
   detail: string,
+  description: string,
   sender_name: string,
   tags: string[] // Array of tag IDs
 ): Promise<NotificationWithTags | null> {
@@ -160,7 +161,7 @@ export async function createNotification(
       body: JSON.stringify({
         title: title,
         detail: detail,
-        description: detail, // Using detail as description for now
+        description: description, // Using detail as description for now
         sender_name: sender_name,
         tag_ids: tags
       })

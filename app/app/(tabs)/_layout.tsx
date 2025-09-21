@@ -45,6 +45,7 @@ export default function TabLayout() {
                 alignItems: "center",
                 justifyContent: "center",
               }}
+              activeOpacity={1}
             >
               {currentTab === "home" || currentTab === undefined ? (
                 <View className="bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row">
@@ -75,9 +76,10 @@ export default function TabLayout() {
                 alignItems: "center",
                 justifyContent: "center",
               }}
+              activeOpacity={1}
             >
               {currentTab === "notifications" ? (
-                <View className="bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row">
+                <View className="bg-[rgba(83,157,243,0.37)] px-2 py-2 rounded-full flex items-center gap-1.5 flex-row">
                   <FontAwesome5
                     name="bell"
                     color="#539df3"
@@ -105,6 +107,7 @@ export default function TabLayout() {
                 alignItems: "center",
                 justifyContent: "center",
               }}
+              activeOpacity={1}
             >
               {currentTab === "tags" ? (
                 <View className="bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row">
@@ -135,6 +138,7 @@ export default function TabLayout() {
                 alignItems: "center",
                 justifyContent: "center",
               }}
+              activeOpacity={1}
             >
               {currentTab === "account" ? (
                 <View className="bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row">
@@ -170,6 +174,7 @@ export default function TabLayout() {
                 alignItems: "center",
                 justifyContent: "center",
               }}
+              activeOpacity={1}
             >
               {currentTab === "admin" ? (
                 <View className="bg-[rgba(83,157,243,0.37)] px-3 py-2 rounded-full flex items-center gap-1.5 flex-row">

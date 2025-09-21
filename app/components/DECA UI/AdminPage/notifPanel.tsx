@@ -29,6 +29,7 @@ export default function NotificationPanel() {
   // Form state
   const [title, setTitle] = useState("");
   const [detail, setDetail] = useState("");
+  const [description, setDescription] = useState("");
   const [senderName, setSenderName] = useState("");
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -64,7 +65,7 @@ export default function NotificationPanel() {
   };
 
   const handleCreateNotification = async () => {
-    if (!title.trim() || !detail.trim() || !senderName.trim()) {
+    if (!title.trim() || !detail.trim() || !description.trim() || !senderName.trim()) {
       Alert.alert("Error", "Please fill in all required fields");
       return;
     }
@@ -74,6 +75,7 @@ export default function NotificationPanel() {
       await createNotification(
         title.trim(),
         detail.trim(),
+        description.trim(),
         senderName.trim(),
         selectedTags,
       );
@@ -129,11 +131,25 @@ export default function NotificationPanel() {
 
         {/* Detail Field */}
         <View style={styles.fieldContainer}>
+          <Text style={styles.fieldLabel}>Subtitle *</Text>
+          <TextInput
+            style={styles.textInput}
+            value={detail}
+            onChangeText={setDetail}
+            placeholder="Enter notification message"
+            placeholderTextColor="#999"
+            multiline
+            numberOfLines={4}
+          />
+        </View>
+
+        {/* Description Field */}
+        <View style={styles.fieldContainer}>
           <Text style={styles.fieldLabel}>Message *</Text>
           <TextInput
             style={[styles.textInput, styles.textArea]}
-            value={detail}
-            onChangeText={setDetail}
+            value={description}
+            onChangeText={setDescription}
             placeholder="Enter notification message"
             placeholderTextColor="#999"
             multiline
@@ -157,7 +173,7 @@ export default function NotificationPanel() {
         <View style={styles.fieldContainer}>
           <Text style={styles.fieldLabel}>Target Tags</Text>
           <Text style={styles.fieldSubtext}>
-            Select which groups should receive this notification
+            Only show notifications to members with these tags enabled
           </Text>
           <View style={styles.tagsContainer}>
             {availableTags.map((tag) => (

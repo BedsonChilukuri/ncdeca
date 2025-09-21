@@ -26,7 +26,7 @@ export async function refreshAccessToken(): Promise<boolean> {
 		}
 
 		const tokenData = await response.json();
-		
+
 		// Update stored auth data with new tokens
 		const newAuthData = {
 			userId: authData.userId,
@@ -51,7 +51,7 @@ export async function ensureValidToken(): Promise<string | null> {
 	try {
 		// Check if token is expired or will expire soon
 		const isExpired = await StorageService.isTokenExpired();
-		
+
 		if (isExpired) {
 			// Try to refresh the token
 			const refreshSuccess = await refreshAccessToken();
@@ -71,11 +71,11 @@ export async function ensureValidToken(): Promise<string | null> {
 }
 
 export interface UserAccountCreationData {
-	name: string; 
+	name: string;
 	username: string;
-	county: string; 
+	county: string;
 	tags: string[]; // tag ids
-	password: string; 
+	password: string;
 }
 
 export interface Tag {
@@ -133,8 +133,8 @@ export async function createUserAccount(data: UserAccountCreationData): Promise<
 			return null
 		})
 
-	if(!user) throw "server error"
-	if(user.error) throw user.error
+	if (!user) throw "server error"
+	if (user.error) throw user.error
 
 	// Step 2: Authenticate user to get access token
 	const authResponse = await fetch(API.default.baseUrl + "/auth/login", {
@@ -153,8 +153,8 @@ export async function createUserAccount(data: UserAccountCreationData): Promise<
 			return null
 		})
 
-	if(!authResponse) throw "authentication failed"
-	if(authResponse.error) throw authResponse.error
+	if (!authResponse) throw "authentication failed"
+	if (authResponse.error) throw authResponse.error
 
 	// Step 3: Update user with tags using the access token
 	const updatedUser = await fetch(API.default.baseUrl + "/users/" + user.id, {
@@ -176,8 +176,8 @@ export async function createUserAccount(data: UserAccountCreationData): Promise<
 			return null
 		})
 
-	if(!updatedUser) throw "failed to update user tags"
-	if(updatedUser.error) throw updatedUser.error
+	if (!updatedUser) throw "failed to update user tags"
+	if (updatedUser.error) throw updatedUser.error
 
 	// Return both user data and authentication data
 	return {
@@ -282,13 +282,13 @@ export async function getTagsWithUserState(): Promise<TagWithUserState[]> {
 
 		// Fetch all available tags
 		const allTags = await getAllAvailableTags();
-		
+
 		// Get user ID
 		const authData = await StorageService.getAuthData();
 		if (!authData?.userId) {
 			throw new Error("User ID not found");
 		}
-		
+
 		// Fetch user's current tags
 		const userResponse = await fetch(API.default.baseUrl + "/users/" + authData.userId, {
 			method: "GET",
@@ -440,6 +440,7 @@ export async function updateCurrentUser(name: string, username: string, county: 
 		}
 
 		// Extract tag IDs from current user's tags
+		console.log(currentUser)
 		const tagIds = currentUser.tags.map(tag => tag.id);
 
 		// Update user with new information
@@ -462,7 +463,7 @@ export async function updateCurrentUser(name: string, username: string, county: 
 		}
 
 		const updatedUser = await updateResponse.json();
-		
+
 		// Update local storage with new user data
 		await StorageService.completeOnboarding({
 			name: updatedUser.name,

@@ -4,6 +4,7 @@ import NotificationPanel from "@/components/DECA UI/AdminPage/notifPanel";
 import { Image } from "expo-image";
 import GeneralBackground from "@/components/GeneralBackground";
 import { SafeAreaView } from "react-native-safe-area-context";
+import NahVal from "@/components/TrapezoidHeader";
 
 export default function GradientBackground() {
   return (
@@ -14,15 +15,13 @@ export default function GradientBackground() {
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
       >
-        <View style={styles.header}>
-          <Text style={styles.headerText}>Admin Panel</Text>
-        </View>
+        <NahVal title="Admin Panel" />
 
         <View style={styles.list}>
           <Image
             source={require("@/assets/images/nc_bg.png")}
             style={{
-              width: "105%",
+              width: "100%",
               height: 200,
               borderRadius: 20,
               marginBottom: 10,

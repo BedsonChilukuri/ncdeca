@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import * as React from "react";
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import GeneralBackground from "@/components/GeneralBackground";
 
 // TypeScript type based on the Go server struct
 type Notification = {
@@ -67,97 +68,92 @@ export default function NotificationDetail() {
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={["left", "top", "right"]}>
-      <LinearGradient
-        colors={["rgba(0, 114, 206, 0.2)", "#F2F0EF"]}
-        start={{ x: 0, y: -0.2 }}
-        end={{ x: 0, y: 1 }}
-        style={{ height: "100%" }}
-      >
-        {/* Header */}
-        <View className="flex-row items-center justify-between px-4 py-3 bg-white">
-          <TouchableOpacity
-            onPress={() => router.back()}
-            className="mr-4 p-2 float-start"
-          >
-            <Text className="text-[#0072ce] text-lg font-semibold">Back</Text>
-          </TouchableOpacity>
-          <Text className="text-3xl font-bold text-black">Notifications</Text>
-          <View className="w-16" />
-        </View>
+      <GeneralBackground />
 
-        <ScrollView className="flex-1 px-4">
-          {/* Main Content Card */}
-          <View className="bg-white rounded-xl p-6 shadow-lg mx-2 mt-4">
-            <View className="flex-row items-start gap-x-4 mb-4">
-              {/* DECA Diamond Image */}
-              <Image
-                source={require("../assets/images/deca-diamond.jpg")}
-                width={60}
-                height={60}
-                className="w-16 h-16 rounded-lg"
-              />
+      {/* Header */}
+      <View className="flex-row items-center justify-between px-4 py-3 bg-opacity-0">
+        <TouchableOpacity
+          onPress={() => router.back()}
+          className="mr-4 p-2 float-start"
+        >
+          <Text className="text-[#0072ce] text-xl font-semibold">Back</Text>
+        </TouchableOpacity>
+        <Text className="text-3xl font-bold text-black"></Text>
+      </View>
 
-              {/* Header Info */}
-              <View className="flex-1">
-                <Text className="text-2xl font-bold text-black mb-2">
-                  {notification.title}
-                </Text>
+      <ScrollView className="flex-1 px-4">
+        {/* Main Content Card */}
+        <View className="bg-white rounded-xl p-6 shadow-lg mx-2 mt-4">
+          <View className="flex-row items-start gap-x-4 mb-4">
+            {/* DECA Diamond Image */}
+            <Image
+              source={require("../assets/images/deca-diamond.jpg")}
+              width={60}
+              height={60}
+              className="w-16 h-16 rounded-lg"
+            />
 
-                <Text className="text-lg font-semibold text-gray-700 mb-2">
-                  {notification.detail}
-                </Text>
-              </View>
-            </View>
-
-            {/* Tags */}
-            <View className="flex-row flex-wrap gap-x-2 gap-y-2 mb-3">
-              {notification.tags.map((tag, index) => (
-                <View
-                  key={index}
-                  className={`px-3 py-1 rounded-full`}
-                  style={{ backgroundColor: `#${tag.color}` }}
-                >
-                  <Text className="text-white text-sm font-semibold">
-                    {tag.name}
-                  </Text>
-                </View>
-              ))}
-            </View>
-
-            {/* Description */}
-            <View className="border-t border-gray-200 pt-4">
-              <Text className="text-lg font-semibold text-black mb-2">
-                Description
+            {/* Header Info */}
+            <View className="flex-1">
+              <Text className="text-2xl font-bold text-black mb-2">
+                {notification.title}
               </Text>
-              <Text className="text-base text-gray-700 leading-6 mb-4">
-                {notification.description}
+
+              <Text className="text-lg font-semibold text-gray-700 mb-2">
+                {notification.detail}
               </Text>
             </View>
+          </View>
 
-            {/* Metadata */}
-            <View className="border-t border-gray-200 pt-4 gap-y-3">
-              <View>
-                <Text className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-                  From
-                </Text>
-                <Text className="text-base text-gray-800">
-                  {notification.sender_name}
+          {/* Tags */}
+          <View className="flex-row flex-wrap gap-x-2 gap-y-2 mb-3">
+            {notification.tags.map((tag, index) => (
+              <View
+                key={index}
+                className={`px-3 py-1 rounded-full`}
+                style={{ backgroundColor: `#${tag.color}` }}
+              >
+                <Text className="text-white text-sm font-semibold">
+                  {tag.name}
                 </Text>
               </View>
+            ))}
+          </View>
 
-              <View>
-                <Text className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-                  Sent
-                </Text>
-                <Text className="text-base text-gray-800">
-                  {formatFullDate(notification.created_at)}
-                </Text>
-                <Text className="text-sm text-gray-500">
-                  ({formatTime(notification.created_at)})
-                </Text>
-              </View>
+          {/* Description */}
+          <View className="border-t border-gray-200 pt-4">
+            <Text className="text-lg font-semibold text-black mb-2">
+              Description
+            </Text>
+            <Text className="text-base text-gray-700 leading-6 mb-4">
+              {notification.description}
+            </Text>
+          </View>
 
-              {/* <View>
+          {/* Metadata */}
+          <View className="border-t border-gray-200 pt-4 gap-y-3">
+            <View>
+              <Text className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+                From
+              </Text>
+              <Text className="text-base text-gray-800">
+                {notification.sender_name}
+              </Text>
+            </View>
+
+            <View>
+              <Text className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+                Sent
+              </Text>
+              <Text className="text-base text-gray-800">
+                {formatFullDate(notification.created_at)}
+              </Text>
+              <Text className="text-sm text-gray-500">
+                ({formatTime(notification.created_at)})
+              </Text>
+            </View>
+
+            {/* <View>
                                 <Text className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                                     Notification ID
                                 </Text>
@@ -165,11 +161,11 @@ export default function NotificationDetail() {
                                     {notification.id}
                                 </Text>
                             </View> */}
-            </View>
           </View>
+        </View>
 
-          {/* Action Buttons */}
-          {/* <View className="px-2 py-6 space-y-3">
+        {/* Action Buttons */}
+        {/* <View className="px-2 py-6 space-y-3">
                         <TouchableOpacity 
                             className="bg-[#0072ce] rounded-xl py-4 px-6"
                             onPress={() => {
@@ -194,8 +190,7 @@ export default function NotificationDetail() {
                             </Text>
                         </TouchableOpacity>
                     </View> */}
-        </ScrollView>
-      </LinearGradient>
-    </SafeAreaView>
+      </ScrollView>
+    </SafeAreaView >
   );
 }

@@ -10,8 +10,17 @@ import LinkGrid from "@/components/DECA UI/LinkGrid";
 import GeneralBackground from "@/components/GeneralBackground";
 import SimpleTrapezoidHeader from "@/components/TrapezoidHeader";
 import NahVal from "@/components/TrapezoidHeader";
+import { useRouter } from 'expo-router'
 
 export default function Home() {
+  const router = useRouter();
+
+  const handleStateOfficerPress = () => {
+    console.log('Navigating to state officers');
+    router.push({
+      pathname: "/StateOfficers",
+    });
+  };
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <GeneralBackground />
@@ -30,6 +39,7 @@ export default function Home() {
           <BannerButton
             imageSource={require("@/assets/images/state-board2.png")}
             title="Meet Your State Officers!"
+            onPress={handleStateOfficerPress}
           />
           <QuickLinks />
           <Spacer />
