@@ -63,9 +63,6 @@ export default function GradientBackground() {
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
       >
-        <View style={styles.header}>
-          <Text style={styles.headerText}>Account</Text>
-        </View>
 
         <View style={styles.list}>
           {/* Uncomment if you want to show image */}

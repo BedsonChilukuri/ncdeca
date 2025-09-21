@@ -8,6 +8,8 @@ import WeeklySpotlightCard from "@/components/DECA UI/HomePage/spotlight";
 import QuickLinks from "@/components/DECA UI/HomePage/quick-links";
 import LinkGrid from "@/components/DECA UI/LinkGrid";
 import GeneralBackground from "@/components/GeneralBackground";
+import SimpleTrapezoidHeader from "@/components/TrapezoidHeader";
+import NahVal from "@/components/TrapezoidHeader";
 
 export default function Home() {
   return (
@@ -19,9 +21,8 @@ export default function Home() {
         contentContainerStyle={styles.scrollContent}
         style={{ flex: 1 }}
       >
-        <View style={{ width: "100%", alignItems: "flex-start" }}>
-          <Text style={styles.headerText}>Home</Text>
-        </View>
+
+        <NahVal title="Home" />
 
         <View style={styles.list}>
           <WeeklySpotlightCard />
@@ -34,7 +35,6 @@ export default function Home() {
           <Spacer />
           <LinkGrid />
         </View>
-        <View style={styles.bottomLine} />
       </ScrollView>
     </SafeAreaView>
   );

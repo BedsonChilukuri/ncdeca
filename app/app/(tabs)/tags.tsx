@@ -86,9 +86,6 @@ export default function Tags() {
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.headerText}>DECA Tags</Text>
-        </View>
 
         {/* Search Bar */}
         <View style={styles.searchContainer}>

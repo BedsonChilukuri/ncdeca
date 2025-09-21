@@ -128,9 +128,7 @@ export default function Notifications() {
 
       {/* Scrollable content */}
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.headerContainer}>
-          <Text style={styles.headerText}>Notifications</Text>
-        </View>
+
 
         {/* Filters */}
         <View style={styles.filtersWrapper}>

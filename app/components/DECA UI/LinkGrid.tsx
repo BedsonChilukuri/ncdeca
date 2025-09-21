@@ -48,6 +48,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     justifyContent: "space-between",
     paddingHorizontal: 10,
+    marginBottom: 50,
   },
 });
 
