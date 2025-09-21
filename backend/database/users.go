@@ -248,7 +248,7 @@ func GetUserWithTags(userID uuid.UUID) (*types.UserWithTags, error) {
 func GetUserTags(userID uuid.UUID) ([]types.Tag, error) {
 	db := GetConnection()
 
-	var tags []types.Tag
+	var tags []types.Tag = make([]types.Tag, 0)
 	query := `
 		SELECT t.id, t.name, t.color, t.created_at 
 		FROM tags t
