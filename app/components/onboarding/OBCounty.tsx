@@ -6,8 +6,11 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { NC_COUNTIES } from "@/constants/Counties";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 // Step 2: County
 export default function OnboardingCountyScreen() {
@@ -26,6 +29,11 @@ export default function OnboardingCountyScreen() {
   };
 
   return (
+    <SafeAreaView className="flex-1 bg-white">
+    <KeyboardAvoidingView
+          className="flex-1 bg-white"
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'} // iOS uses padding
+        >
     <View className="flex-1 p-5 justify-center bg-white">
       <Text className="text-3xl font-bold mb-2.5 text-center text-gray-800">
         Hi {userData.name}!
@@ -35,6 +43,7 @@ export default function OnboardingCountyScreen() {
       </Text>
 
       <TextInput
+        style={{ fontSize: 16, lineHeight: 20 }}
         className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
         placeholder="Search counties..."
         value={searchTerm}
@@ -49,9 +58,10 @@ export default function OnboardingCountyScreen() {
         {filteredCounties.map((county, index) => (
           <TouchableOpacity
             key={index}
+            activeOpacity={1}
             className={`p-4 border rounded-lg mb-2 ${
               selectedCounty === county
-                ? "bg-blue-500 border-blue-500"
+                ? "bg-blue-500 border-blue-600"
                 : "border-gray-300 bg-gray-50"
             }`}
             onPress={() => setSelectedCounty(county)}
@@ -70,7 +80,7 @@ export default function OnboardingCountyScreen() {
       </ScrollView>
 
       <TouchableOpacity
-        className={`p-4 rounded-lg mb-2.5 ${!selectedCounty ? "bg-gray-400" : "bg-blue-500"}`}
+        className={`p-4 rounded-lg mb-2.5 ${!selectedCounty ? "bg-gray-400" : "bg-blue-600"}`}
         onPress={handleNext}
         disabled={!selectedCounty}
       >
@@ -83,5 +93,7 @@ export default function OnboardingCountyScreen() {
         <Text className="text-center text-base text-blue-500">Back</Text>
       </TouchableOpacity>
     </View>
+    </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }

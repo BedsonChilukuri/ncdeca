@@ -8,6 +8,8 @@ import {
   View,
   Text,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 
 // Step 4: Password
@@ -96,6 +98,10 @@ export default function OnboardingPasswordScreen() {
   };
 
   return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      className="flex-1 bg-white"
+    >
     <View className="flex-1 p-5 justify-center bg-white">
       <Text className="text-3xl font-bold mb-2.5 text-center text-gray-800">
         Almost done!
@@ -105,34 +111,39 @@ export default function OnboardingPasswordScreen() {
       </Text>
 
       <TextInput
+        style={{ fontSize: 16, lineHeight: 20 }}
         className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
         placeholder="Enter username (min 3 characters)"
         value={username}
         onChangeText={setUsername}
         placeholderTextColor="#999"
+        textContentType="username"
+        autoComplete="username"
       />
 
       <TextInput
+        style={{ fontSize: 16, lineHeight: 20 }}
         className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
         placeholder="Enter password (min 8 characters)"
         value={password}
         onChangeText={setPassword}
         secureTextEntry
         placeholderTextColor="#999"
-        textContentType="none"  // This disables the password suggestion
-        autoComplete="off"      // This disables autofill
+        textContentType="newPassword" 
+        autoComplete="new-password"     
       />
 
       {/* Confirm password input */}
       <TextInput
+        style={{ fontSize: 16, lineHeight: 20 }}
         className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
         placeholder="Confirm password"
         value={confirmPassword}
         onChangeText={setConfirmPassword}
         secureTextEntry
         placeholderTextColor="#999"
-        textContentType="none"  // This disables the password suggestion
-        autoComplete="off"      // This disables autofill
+        textContentType="newPassword" 
+        autoComplete="new-password"
       />
 
 
@@ -194,5 +205,6 @@ export default function OnboardingPasswordScreen() {
         <Text className="text-center text-base text-blue-500">Back</Text>
       </TouchableOpacity>
     </View>
+    </KeyboardAvoidingView>
   );
 }

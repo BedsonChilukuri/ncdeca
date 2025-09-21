@@ -75,6 +75,7 @@ export default function OnboardingTagsScreen() {
             return (
               <TouchableOpacity
                 key={index}
+                activeOpacity={1}
                 className={`px-4 py-2 border-2 rounded-full m-1.5 ${
                   isSelected ? "" : "bg-white"
                 }`}

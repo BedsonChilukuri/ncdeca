@@ -18,13 +18,16 @@ export default function OnboardingNameScreen() {
       <Text className="text-3xl font-bold mb-2.5 text-center text-gray-800">
         Welcome! What&apos;s your name?
       </Text>
+      
       <TextInput
+        style={{ fontSize: 16, lineHeight: 20 }}
         className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
         placeholder="Enter your name"
         value={name}
         onChangeText={setName}
         placeholderTextColor="#999"
       />
+
       <TouchableOpacity
         className={`p-4 rounded-lg mb-2.5 ${!name.trim() ? "bg-gray-400" : "bg-blue-500"}`}
         onPress={handleNext}

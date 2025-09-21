@@ -13,6 +13,7 @@ FROM alpine:3.21
 WORKDIR /root/
 
 COPY ./sql/schema.sql /root/schema.sql
+COPY ./static/ /root/static/
 
 COPY --from=builder /usr/local/bin/app /usr/local/bin/app
 

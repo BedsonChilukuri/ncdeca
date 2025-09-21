@@ -11,7 +11,7 @@ import (
 	"github.com/joho/godotenv"
 )
 
-const version = "0.1.3"
+const version = "0.1.4"
 
 func main() {
 	log.Printf("Starting NC DECA backend on version: %s", version)
@@ -24,7 +24,7 @@ func main() {
 	defer db.Close()
 
 	router := gin.Default()
-	router.SetTrustedProxies([]string{"192.168.7.10"}) 
+	router.SetTrustedProxies([]string{"192.168.7.10"})
 
 	// cors configuration
 	config := cors.DefaultConfig()
@@ -39,6 +39,7 @@ func main() {
 	routes.RegisterAnalyticsRoutes(router)
 	routes.RegisterNotificationRoutes(router)
 	routes.RegisterTagRoutes(router)
+	routes.RegisterStaticRoutes(router)
 
 	router.Run()
 }

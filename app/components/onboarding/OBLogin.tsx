@@ -5,6 +5,8 @@ import {
   View,
   Text,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform
 } from "react-native";
 import { useOnboarding } from "@/contexts/OnboardingContext";
 import { StorageService } from "@/utils/storage";
@@ -61,6 +63,10 @@ export default function OnboardingLoginScreen() {
   };
 
   return (
+    <KeyboardAvoidingView
+      className="flex-1 bg-white"
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'} // iOS uses padding
+    >
     <View className="flex-1 p-5 justify-center bg-white">
       <Text className="text-3xl font-bold mb-2.5 text-center text-gray-800">
         Welcome back!
@@ -77,6 +83,8 @@ export default function OnboardingLoginScreen() {
         placeholderTextColor="#999"
         autoCapitalize="none"
         autoCorrect={false}
+        textContentType="username"
+        autoComplete="username"
       />
 
       <TextInput
@@ -85,6 +93,8 @@ export default function OnboardingLoginScreen() {
         value={password}
         onChangeText={setPassword}
         secureTextEntry
+        textContentType="password"      
+        autoComplete="password"
         placeholderTextColor="#999"
       />
 
@@ -141,5 +151,6 @@ export default function OnboardingLoginScreen() {
         </Text>
       </TouchableOpacity> */}
     </View>
+    </KeyboardAvoidingView>
   );
 }
