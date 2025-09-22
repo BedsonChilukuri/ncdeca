@@ -16,6 +16,7 @@ type Notification = {
   sender_name: string;
   created_at: string;
   tags: Tag[];
+  districts?: string[];
 };
 
 export default function NotificationDetail() {
@@ -39,6 +40,25 @@ export default function NotificationDetail() {
       };
     }
   }, [params.notification]);
+
+  // Helper function to add spoofed district tags for display
+  const getDisplayTags = (notification: Notification) => {
+    const displayTags = [...notification.tags];
+    
+    // Add spoofed district tags if the notification has districts
+    if (notification.districts && notification.districts.length > 0) {
+      notification.districts.forEach(district => {
+        displayTags.push({
+          id: `district-${district}`,
+          name: district,
+          color: "0072ce", // Blue color for district tags
+          created_at: new Date().toISOString()
+        });
+      });
+    }
+    
+    return displayTags;
+  };
 
   // Helper function to format the created_at timestamp
   const formatTime = (isoString: string) => {
@@ -107,9 +127,9 @@ export default function NotificationDetail() {
 
           {/* Tags */}
           <View className="flex-row flex-wrap gap-x-2 gap-y-2 mb-3">
-            {notification.tags.map((tag, index) => (
+            {getDisplayTags(notification).map((tag, index) => (
               <View
-                key={index}
+                key={tag.id || index}
                 className={`px-3 py-1 rounded-full`}
                 style={{ backgroundColor: `#${tag.color}` }}
               >

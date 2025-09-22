@@ -8,6 +8,48 @@ import (
 	"github.com/google/uuid"
 )
 
+// County to District mapping for North Carolina DECA
+var countyToDistrict = map[string]string{
+	"Cherokee": "District 10", "Graham": "District 10", "Clay": "District 10", "Swain": "District 10",
+	"Macon": "District 10", "Jackson": "District 10", "Haywood": "District 10", "Transylvania": "District 10",
+	"Henderson": "District 10", "Buncombe": "District 10", "Madison": "District 10", "Yancey": "District 10",
+	"Mitchell": "District 10", "McDowell": "District 10", "Rutherford": "District 10", "Polk": "District 10",
+	"Cleveland": "District 9", "Gaston": "District 9", "Lincoln": "District 9", "Catawba": "District 9",
+	"Alexander": "District 9", "Burke": "District 9", "Caldwell": "District 9", "Avery": "District 9",
+	"Watauga": "District 9", "Wilkes": "District 9", "Ashe": "District 9", "Alleghany": "District 9",
+	"Mecklenburg": "District 8",
+	"Union":       "District 7", "Cabarrus": "District 7", "Stanly": "District 7", "Anson": "District 7",
+	"Montgomery": "District 7", "Richmond": "District 7",
+	"Iredell": "District 6", "Rowan": "District 6", "Davie": "District 6", "Yadkin": "District 6",
+	"Surry": "District 6", "Stokes": "District 6", "Forsyth": "District 6", "Davidson": "District 6",
+	"Randolph": "District 6", "Guilford": "District 6", "Rockingham": "District 6",
+	"Moore": "District 5", "Columbus": "District 5", "Hoke": "District 5", "Scotland": "District 5",
+	"Harnett": "District 5", "Cumberland": "District 5", "Robeson": "District 5", "Bladen": "District 5",
+	"Caswell": "District 4", "Alamance": "District 4", "Chatham": "District 4", "Lee": "District 4",
+	"Person": "District 4", "Orange": "District 4", "Durham": "District 4", "Vance": "District 4",
+	"Warren": "District 4", "Franklin": "District 4", "Granville": "District 4",
+	"Wake":      "District 3",
+	"Brunswick": "District 2", "New Hanover": "District 2", "Pender": "District 2", "Sampson": "District 2",
+	"Wayne": "District 2", "Greene": "District 2", "Lenoir": "District 2", "Jones": "District 2",
+	"Onslow": "District 2", "Craven": "District 2", "Pamlico": "District 2", "Carteret": "District 2",
+	"Duplin":   "District 2",
+	"Johnston": "District 1", "Wilson": "District 1", "Nash": "District 1", "Halifax": "District 1",
+	"Northampton": "District 1", "Edgecombe": "District 1", "Pitt": "District 1", "Hertford": "District 1",
+	"Bertie": "District 1", "Martin": "District 1", "Beaufort": "District 1", "Gates": "District 1",
+	"Chowan": "District 1", "Perquimans": "District 1", "Pasquotank": "District 1", "Camden": "District 1",
+	"Currituck": "District 1", "Washington": "District 1", "Tyrrell": "District 1", "Hyde": "District 1",
+	"Dare": "District 1",
+}
+
+// getDistrictFromCounty maps a county name to its corresponding district
+func getDistrictFromCounty(county string) string {
+	if district, exists := countyToDistrict[county]; exists {
+		return district
+	}
+	// Return empty string if county is not found (will not match any district notifications)
+	return ""
+}
+
 // CreateNotification creates a new notification
 func CreateNotification(title, detail, description, senderName string, icon *string) (*types.Notification, error) {
 	db := GetConnection()
@@ -107,6 +149,23 @@ func AddMemberTypeToNotification(notificationID uuid.UUID, memberType string) er
 	return nil
 }
 
+// AddDistrictToNotification adds a district to a notification
+func AddDistrictToNotification(notificationID uuid.UUID, district string) error {
+	db := GetConnection()
+
+	query := `
+		INSERT INTO notification_districts (id, notification_id, district) 
+		VALUES ($1, $2, $3)
+		ON CONFLICT (notification_id, district) DO NOTHING`
+
+	_, err := db.Exec(query, uuid.New(), notificationID, district)
+	if err != nil {
+		return fmt.Errorf("failed to add district to notification: %w", err)
+	}
+
+	return nil
+}
+
 // RemoveTagFromNotification removes a tag from a notification
 func RemoveTagFromNotification(notificationID, tagID uuid.UUID) error {
 	db := GetConnection()
@@ -170,10 +229,24 @@ func GetNotificationWithTagsAndMemberTypes(notificationID uuid.UUID) (*types.Not
 		return nil, fmt.Errorf("failed to get notification member types: %w", err)
 	}
 
+	// Get districts
+	var districts []string
+	districtQuery := `
+		SELECT district 
+		FROM notification_districts
+		WHERE notification_id = $1
+		ORDER BY district`
+
+	err = db.Select(&districts, districtQuery, notificationID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get notification districts: %w", err)
+	}
+
 	return &types.NotificationWithTagsAndMemberTypes{
 		Notification: *notification,
 		Tags:         tags,
 		MemberTypes:  memberTypes,
+		Districts:    districts,
 	}, nil
 }
 
@@ -192,25 +265,33 @@ func GetNotificationsForUser(userID uuid.UUID) ([]types.NotificationWithTagsAndM
 		ID        uuid.UUID `db:"id"`
 		CreatedAt string    `db:"created_at"`
 	}
+
 	query := `
 		SELECT DISTINCT n.id, n.created_at
 		FROM notifications n
 		LEFT JOIN notification_member_types nmt ON n.id = nmt.notification_id
 		LEFT JOIN notification_tags nt ON n.id = nt.notification_id
+		LEFT JOIN notification_districts nd ON n.id = nd.notification_id
 		LEFT JOIN user_tags ut ON nt.tag_id = ut.tag_id AND ut.user_id = $1
 		WHERE 
 			-- Notifications targeting the user's member type
 			nmt.member_type = $2
 			-- OR notifications targeting tags the user has
 			OR ut.user_id IS NOT NULL
+			-- OR notifications targeting the user's district
+			OR nd.district = $3
 			-- OR universal notifications (no specific targeting)
 			OR (
 				NOT EXISTS (SELECT 1 FROM notification_member_types WHERE notification_id = n.id)
 				AND NOT EXISTS (SELECT 1 FROM notification_tags WHERE notification_id = n.id)
+				AND NOT EXISTS (SELECT 1 FROM notification_districts WHERE notification_id = n.id)
 			)
 		ORDER BY n.created_at DESC`
 
-	err = db.Select(&notificationData, query, userID, user.MemberType)
+	// Map user's county to district for district-based notifications
+	userDistrict := getDistrictFromCounty(user.County)
+
+	err = db.Select(&notificationData, query, userID, user.MemberType, userDistrict)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get notification IDs for user: %w", err)
 	}

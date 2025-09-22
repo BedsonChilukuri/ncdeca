@@ -76,6 +76,7 @@ export default function OnboardingLoginScreen() {
       </Text>
 
       <TextInput
+        style={{ fontSize: 16, lineHeight: 20 }}
         className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
         placeholder="Enter your username"
         value={username}
@@ -88,6 +89,7 @@ export default function OnboardingLoginScreen() {
       />
 
       <TextInput
+        style={{ fontSize: 16, lineHeight: 20 }}
         className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
         placeholder="Enter your password"
         value={password}

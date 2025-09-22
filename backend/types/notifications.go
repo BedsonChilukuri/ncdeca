@@ -50,6 +50,14 @@ type NotificationMemberType struct {
 	CreatedAt      time.Time `json:"created_at" db:"created_at"`
 }
 
+// NotificationDistrict represents the many-to-many relationship between notifications and districts
+type NotificationDistrict struct {
+	ID             uuid.UUID `json:"id" db:"id"`
+	NotificationID uuid.UUID `json:"notification_id" db:"notification_id"`
+	District       string    `json:"district" db:"district"`
+	CreatedAt      time.Time `json:"created_at" db:"created_at"`
+}
+
 // NotificationWithTags represents a notification with its associated tags
 type NotificationWithTags struct {
 	Notification
@@ -61,6 +69,7 @@ type NotificationWithTagsAndMemberTypes struct {
 	Notification
 	Tags        []Tag    `json:"tags"`
 	MemberTypes []string `json:"member_types"`
+	Districts   []string `json:"districts"`
 }
 
 // MemberType constants for validation

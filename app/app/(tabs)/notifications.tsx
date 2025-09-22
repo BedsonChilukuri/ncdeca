@@ -123,6 +123,25 @@ export default function Notifications() {
     });
   };
 
+  // Helper function to add spoofed district tags for display
+  const getDisplayTags = (notification: Notification) => {
+    const displayTags = [...notification.tags];
+    
+    // Add spoofed district tags if the notification has districts
+    if (notification.districts && notification.districts.length > 0) {
+      notification.districts.forEach(district => {
+        displayTags.push({
+          id: `district-${district}`,
+          name: district,
+          color: "0072ce", // Blue color for district tags
+          created_at: new Date().toISOString()
+        });
+      });
+    }
+    
+    return displayTags;
+  };
+
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
@@ -139,6 +158,7 @@ export default function Notifications() {
             {filters.map((filter) => (
               <TouchableOpacity
                 key={filter}
+                activeOpacity={0.9}
                 onPress={() => toggleFilter(filter)}
                 style={[
                   styles.filterButton,
@@ -239,9 +259,9 @@ export default function Notifications() {
                         maxWidth: "100%", // Ensures tags don't overflow container
                       }}
                     >
-                      {notification.tags.map((tag, i) => (
+                      {getDisplayTags(notification).map((tag, i) => (
                         <View
-                          key={i}
+                          key={tag.id || i}
                           className={`px-3 py-1 rounded-full`}
                           style={{ backgroundColor: "#" + tag.color }}
                         >

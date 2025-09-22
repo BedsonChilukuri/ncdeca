@@ -33,7 +33,15 @@ export default function NotificationPanel() {
   const [senderName, setSenderName] = useState("");
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [selectedDistricts, setSelectedDistricts] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+
+  // Predefined districts - you can modify this list as needed
+  const availableDistricts = [
+    "District 1", "District 2", "District 3", "District 4", "District 5",
+    "District 6", "District 7", "District 8", "District 9", "District 10",
+    "District 11", "District 12", "District 13", "District 14", "District 15"
+  ];
 
   // Load user data and tags on mount
   useEffect(() => {
@@ -64,6 +72,14 @@ export default function NotificationPanel() {
     );
   };
 
+  const toggleDistrict = (district: string) => {
+    setSelectedDistricts((prev) =>
+      prev.includes(district)
+        ? prev.filter((d) => d !== district)
+        : [...prev, district],
+    );
+  };
+
   const handleCreateNotification = async () => {
     if (!title.trim() || !detail.trim() || !description.trim() || !senderName.trim()) {
       Alert.alert("Error", "Please fill in all required fields");
@@ -78,6 +94,8 @@ export default function NotificationPanel() {
         description.trim(),
         senderName.trim(),
         selectedTags,
+        [], // member_types - can be extended later
+        selectedDistricts,
       );
 
       Alert.alert("Success", "Notification created successfully!", [
@@ -87,7 +105,9 @@ export default function NotificationPanel() {
             // Reset form
             setTitle("");
             setDetail("");
+            setDescription("");
             setSelectedTags([]);
+            setSelectedDistricts([]);
             // Keep sender name as it defaults to user's name
           },
         },
@@ -178,6 +198,7 @@ export default function NotificationPanel() {
           <View style={styles.tagsContainer}>
             {availableTags.map((tag) => (
               <TouchableOpacity
+                activeOpacity={1}
                 key={tag.id}
                 style={[
                   styles.tagChip,
@@ -192,6 +213,36 @@ export default function NotificationPanel() {
                   ]}
                 >
                   {tag.name}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Districts Selection */}
+        <View style={styles.fieldContainer}>
+          <Text style={styles.fieldLabel}>Target Districts</Text>
+          <Text style={styles.fieldSubtext}>
+            Only show notifications to members in these districts
+          </Text>
+          <View style={styles.tagsContainer}>
+            {availableDistricts.map((district) => (
+              <TouchableOpacity
+                key={district}
+                activeOpacity={1}
+                style={[
+                  styles.tagChip,
+                  selectedDistricts.includes(district) && styles.tagChipSelected,
+                ]}
+                onPress={() => toggleDistrict(district)}
+              >
+                <Text
+                  style={[
+                    styles.tagChipText,
+                    selectedDistricts.includes(district) && styles.tagChipTextSelected,
+                  ]}
+                >
+                  {district}
                 </Text>
               </TouchableOpacity>
             ))}

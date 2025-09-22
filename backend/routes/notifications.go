@@ -19,12 +19,14 @@ type CreateNotificationRequest struct {
 	SenderName  string      `json:"sender_name" binding:"required"`
 	TagIDs      []uuid.UUID `json:"tag_ids,omitempty"`      // Optional array of tag UUIDs
 	MemberTypes []string    `json:"member_types,omitempty"` // Optional array of member types
+	Districts   []string    `json:"districts,omitempty"`    // Optional array of districts
 }
 
 // UpdateNotificationTargetsRequest represents the request for updating notification targets
 type UpdateNotificationTargetsRequest struct {
 	TagIDs      []uuid.UUID `json:"tag_ids,omitempty"`      // Optional array of tag UUIDs
 	MemberTypes []string    `json:"member_types,omitempty"` // Optional array of member types
+	Districts   []string    `json:"districts,omitempty"`    // Optional array of districts
 }
 
 // CreateNotification creates a new notification with tags and member types
@@ -56,6 +58,14 @@ func CreateNotification(c *gin.Context) {
 	for _, memberType := range req.MemberTypes {
 		if err := database.AddMemberTypeToNotification(notification.ID, memberType); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid member type: " + memberType})
+			return
+		}
+	}
+
+	// Add districts if provided
+	for _, district := range req.Districts {
+		if err := database.AddDistrictToNotification(notification.ID, district); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to add district to notification"})
 			return
 		}
 	}
@@ -177,6 +187,14 @@ func UpdateNotificationTargets(c *gin.Context) {
 	for _, memberType := range req.MemberTypes {
 		if err := database.AddMemberTypeToNotification(notificationID, memberType); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid member type: " + memberType})
+			return
+		}
+	}
+
+	// Add new districts
+	for _, district := range req.Districts {
+		if err := database.AddDistrictToNotification(notificationID, district); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to add district to notification"})
 			return
 		}
 	}

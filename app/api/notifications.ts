@@ -15,6 +15,7 @@ export interface Notification {
 export interface NotificationWithTags extends Notification {
   tags: Tag[];
   member_types: string[];
+  districts: string[];
 }
 
 // Get all notifications for the current user based on their member type
@@ -143,7 +144,9 @@ export async function createNotification(
   detail: string,
   description: string,
   sender_name: string,
-  tags: string[] // Array of tag IDs
+  tags: string[], // Array of tag IDs
+  member_types: string[] = [], // Array of member types (optional)
+  districts: string[] = [] // Array of districts (optional)
 ): Promise<NotificationWithTags | null> {
   try {
     // Ensure valid authentication token
@@ -161,9 +164,11 @@ export async function createNotification(
       body: JSON.stringify({
         title: title,
         detail: detail,
-        description: description, // Using detail as description for now
+        description: description,
         sender_name: sender_name,
-        tag_ids: tags
+        tag_ids: tags,
+        member_types: member_types,
+        districts: districts
       })
     });
 

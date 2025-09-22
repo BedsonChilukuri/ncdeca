@@ -58,6 +58,16 @@ CREATE TABLE IF NOT EXISTS notification_member_types (
     UNIQUE(notification_id, member_type) -- Prevent duplicate member type assignments
 );
 
+-- Junction table for notification-district many-to-many relationship
+-- This allows notifications to target specific districts
+CREATE TABLE IF NOT EXISTS notification_districts (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    notification_id UUID NOT NULL REFERENCES notifications(id) ON DELETE CASCADE,
+    district TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(notification_id, district) -- Prevent duplicate district assignments
+);
+
 -- Analytics: Sessions
 -- Tracks session information and duration
 CREATE TABLE IF NOT EXISTS analytics_sessions (
@@ -107,6 +117,8 @@ CREATE INDEX IF NOT EXISTS idx_notification_tags_notification_id ON notification
 CREATE INDEX IF NOT EXISTS idx_notification_tags_tag_id ON notification_tags(tag_id);
 CREATE INDEX IF NOT EXISTS idx_notification_member_types_notification_id ON notification_member_types(notification_id);
 CREATE INDEX IF NOT EXISTS idx_notification_member_types_member_type ON notification_member_types(member_type);
+CREATE INDEX IF NOT EXISTS idx_notification_districts_notification_id ON notification_districts(notification_id);
+CREATE INDEX IF NOT EXISTS idx_notification_districts_district ON notification_districts(district);
 CREATE INDEX IF NOT EXISTS idx_users_created_at ON users(created_at);
 CREATE INDEX IF NOT EXISTS idx_tags_created_at ON tags(created_at);
 CREATE INDEX IF NOT EXISTS idx_user_tags_created_at ON user_tags(created_at);
