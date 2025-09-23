@@ -16,30 +16,30 @@ interface OfficerBioProps {
     image: ImageSourcePropType;
 }
 
-// ...existing imports...
+const IMAGE_SIZE = 150; // constant square headshot size
 
 const OfficerBio = ({ name, position, bio, image }: OfficerBioProps) => {
     const { width } = Dimensions.get("window");
-    const cardWidth = width * 0.9; // 90% of screen width
-    // ...existing font loading code...
+    const cardWidth = width * 0.9;
+
     const [fontsLoaded] = useFonts({
         Figtree: require("@/assets/fonts/Figtree.ttf"),
     });
-
+    if (!fontsLoaded) return null;
 
     return (
         <View style={styles.container}>
             <View style={[styles.card, { width: cardWidth }]}>
-                <Image
-                    source={image}
-                    style={styles.image}
-                    resizeMode="cover"
-                />
+                <View style={styles.imageContainer}>
+                    <Image
+                        source={image}
+                        style={styles.image}
+                        resizeMode="cover"
+                    />
+                </View>
                 <View style={styles.contentContainer}>
-                    <View style={styles.headerContainer}>
-                        <Text style={styles.name}>{name}</Text>
-                        <Text style={styles.position}>{position}</Text>
-                    </View>
+                    <Text style={styles.name}>{name}</Text>
+                    <Text style={styles.position}>{position}</Text>
                     <Text style={styles.bio}>{bio}</Text>
                 </View>
             </View>
@@ -51,60 +51,65 @@ const styles = StyleSheet.create({
     container: {
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 10,
+        paddingVertical: 16,
     },
     card: {
-        flexDirection: 'row',
+        flexDirection: 'column',
         backgroundColor: 'rgba(255, 255, 255, 0.9)',
         borderRadius: 20,
         overflow: "hidden",
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.15,
-        shadowRadius: 12,
-        elevation: 5,
-        minHeight: 200, // Taller cards
+        shadowOpacity: 0.13,
+        shadowRadius: 10,
+        elevation: 4,
+        minHeight: 320,
+        alignItems: 'center',
         borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.3)',
-        // Glassmorphic effect
-        backdropFilter: 'blur(10px)',
+        borderColor: 'rgba(255,255,255,0.3)',
+        // backdropFilter is not supported on all platforms, so it's left for web/elements that support it
     },
-    image: {
-        width: 150, // Wider image
-        height: '90%',
-        backgroundColor: '#f3f4f6',
-        borderRadius: 10,
-        marginVertical: 10,
-        paddingHorizontal: 5,
-        marginLeft: 3,
-    },
-    contentContainer: {
-        flex: 1,
-        padding: 20,
-        justifyContent: 'flex-start', // Changed to stack content from top
-    },
-    headerContainer: {
+    imageContainer: {
+        width: '100%',
+        alignItems: 'center',
+        marginTop: 24,
         marginBottom: 16,
     },
+    image: {
+        width: IMAGE_SIZE,
+        height: IMAGE_SIZE,
+        borderRadius: IMAGE_SIZE / 2,
+        backgroundColor: '#f3f4f6',
+        borderWidth: 3,
+        borderColor: '#e5e7eb',
+    },
+    contentContainer: {
+        width: '90%',
+        alignItems: 'center',
+        paddingBottom: 24,
+    },
     name: {
-        fontSize: 24, // Larger font
+        fontSize: 22,
         fontWeight: "700",
         color: "#0072CE",
         fontFamily: "Figtree",
         marginBottom: 4,
+        textAlign: 'center',
     },
     position: {
-        fontSize: 16, // Larger font
+        fontSize: 15,
         fontWeight: "700",
         color: "#374151",
         fontFamily: "Figtree",
-
+        marginBottom: 10,
+        textAlign: 'center',
     },
     bio: {
-        fontSize: 15, // Slightly larger font
+        fontSize: 14,
         color: "#6B7280",
         fontFamily: "Figtree",
-        lineHeight: 22,
+        lineHeight: 21,
+        textAlign: "center",
     },
 });
 
