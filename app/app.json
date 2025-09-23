@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "North Carolina DECA",
-    "slug": "tech.hiant.temp_ncdeca",
+    "slug": "tech.hiant.temp-ncdeca",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
