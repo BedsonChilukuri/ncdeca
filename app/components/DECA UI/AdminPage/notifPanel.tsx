@@ -34,7 +34,18 @@ export default function NotificationPanel() {
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [selectedDistricts, setSelectedDistricts] = useState<string[]>([]);
+  const [selectedMemberTypes, setSelectedMemberTypes] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+
+  // Predefined member types based on backend constants
+  const availableMemberTypes = [
+    { key: "member", label: "Member" },
+    { key: "president", label: "President" },
+    { key: "candidate", label: "Candidate" },
+    { key: "officer", label: "Officer" },
+    { key: "school_advisor", label: "School Advisor" },
+    { key: "state_advisor", label: "State Advisor" },
+  ];
 
   // Predefined districts - you can modify this list as needed
   const availableDistricts = [
@@ -80,6 +91,14 @@ export default function NotificationPanel() {
     );
   };
 
+  const toggleMemberType = (memberType: string) => {
+    setSelectedMemberTypes((prev) =>
+      prev.includes(memberType)
+        ? prev.filter((mt) => mt !== memberType)
+        : [...prev, memberType],
+    );
+  };
+
   const handleCreateNotification = async () => {
     if (!title.trim() || !detail.trim() || !description.trim() || !senderName.trim()) {
       Alert.alert("Error", "Please fill in all required fields");
@@ -94,7 +113,7 @@ export default function NotificationPanel() {
         description.trim(),
         senderName.trim(),
         selectedTags,
-        [], // member_types - can be extended later
+        selectedMemberTypes,
         selectedDistricts,
       );
 
@@ -108,6 +127,7 @@ export default function NotificationPanel() {
             setDescription("");
             setSelectedTags([]);
             setSelectedDistricts([]);
+            setSelectedMemberTypes([]);
             // Keep sender name as it defaults to user's name
           },
         },
@@ -213,6 +233,36 @@ export default function NotificationPanel() {
                   ]}
                 >
                   {tag.name}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Member Types Selection */}
+        <View style={styles.fieldContainer}>
+          <Text style={styles.fieldLabel}>Target Member Types</Text>
+          <Text style={styles.fieldSubtext}>
+            Select member roles to target. If none selected, notification will be sent to all member types
+          </Text>
+          <View style={styles.tagsContainer}>
+            {availableMemberTypes.map((memberType) => (
+              <TouchableOpacity
+                activeOpacity={1}
+                key={memberType.key}
+                style={[
+                  styles.tagChip,
+                  selectedMemberTypes.includes(memberType.key) && styles.tagChipSelected,
+                ]}
+                onPress={() => toggleMemberType(memberType.key)}
+              >
+                <Text
+                  style={[
+                    styles.tagChipText,
+                    selectedMemberTypes.includes(memberType.key) && styles.tagChipTextSelected,
+                  ]}
+                >
+                  {memberType.label}
                 </Text>
               </TouchableOpacity>
             ))}
