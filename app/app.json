@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "North Carolina DECA",
-    "slug": "tech.hiant.temp-ncdeca",
+    "slug": "org.ncdeca.app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -10,8 +10,8 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "tech.hiant.temp-ncdeca",
-      "buildNumber": "3",
+      "bundleIdentifier": "org.ncdeca.ios",
+      "buildNumber": "1",
       "config": {
         "usesPushNotifications": true,
         "usesNonExemptEncryption": false
@@ -21,7 +21,7 @@
       ]
     },
     "android": {
-      "package": "tech.hiant.temp_ncdeca",
+      "package": "org.ncdeca.android",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
