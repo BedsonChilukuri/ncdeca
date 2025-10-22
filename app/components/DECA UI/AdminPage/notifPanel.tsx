@@ -51,7 +51,6 @@ export default function NotificationPanel() {
   const availableDistricts = [
     "District 1", "District 2", "District 3", "District 4", "District 5",
     "District 6", "District 7", "District 8", "District 9", "District 10",
-    "District 11", "District 12", "District 13", "District 14", "District 15"
   ];
 
   // Load user data and tags on mount
