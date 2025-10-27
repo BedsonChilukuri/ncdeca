@@ -6,7 +6,8 @@ import {
   Text,
   ActivityIndicator,
   KeyboardAvoidingView,
-  Platform
+  Platform,
+  Linking
 } from "react-native";
 import { useOnboarding } from "@/contexts/OnboardingContext";
 import { StorageService } from "@/utils/storage";
@@ -137,6 +138,16 @@ export default function OnboardingLoginScreen() {
       >
         <Text className="text-center text-base text-blue-500">
           Don&apos;t have an account? Sign up here
+        </Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        className="p-2"
+        onPress={() => {
+          Linking.openURL("https://hiant.tech/deca/privacy")
+        }}
+      >
+        <Text className="text-center text-base text-blue-500 underline">
+          Privacy Policy
         </Text>
       </TouchableOpacity>
 

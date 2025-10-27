@@ -1,6 +1,6 @@
 import { useOnboarding } from "@/contexts/OnboardingContext";
 import { useState } from "react";
-import { View, Text, TouchableOpacity, TextInput } from "react-native";
+import { View, Text, TouchableOpacity, TextInput, Linking } from "react-native";
 
 // Step 1: Name
 export default function OnboardingNameScreen() {
@@ -46,6 +46,16 @@ export default function OnboardingNameScreen() {
       >
         <Text className="text-center text-base text-blue-500 underline">
           Already have an account? Login here
+        </Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        className="p-2"
+        onPress={() => {
+          Linking.openURL("https://hiant.tech/deca/privacy")
+        }}
+      >
+        <Text className="text-center text-base text-blue-500 underline">
+          Privacy Policy
         </Text>
       </TouchableOpacity>
     </View>

@@ -6,6 +6,7 @@ import {
   Alert,
   TouchableOpacity,
   ScrollView,
+  Linking,
 } from "react-native";
 import AccountInfo from "@/components/DECA UI/AccountPage/account-info"; // Adjust the import path as necessary
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -101,6 +102,17 @@ export default function GradientBackground() {
               <IconSymbol name="chevron.right" color="#1c1917" size={20} />
             </TouchableOpacity>
           </View>
+          <TouchableOpacity
+            className="flex-row items-center justify-between bg-white mt-5 px-4 py-3 rounded-2xl shadow-sm active:opacity-80"
+            onPress={() => {
+              Linking.openURL("https://hiant.tech/deca/privacy")
+            }}
+          >
+            <Text className="text-stone-900 text-base font-medium">
+              Privacy Policy
+            </Text>
+            <IconSymbol name="chevron.right" color="#1c1917" size={20} />
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </SafeAreaView>

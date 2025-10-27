@@ -12,7 +12,7 @@
       "name": "North Carolina DECA",
       "supportsTablet": false,
       "bundleIdentifier": "org.ncdeca.ios",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "config": {
         "usesPushNotifications": true,
         "usesNonExemptEncryption": false
