@@ -22,10 +22,10 @@ type CreateUserRequest struct {
 
 // UpdateUserRequest represents the request body for updating a user
 type UpdateUserRequest struct {
-	Name   		string      `json:"name" binding:"required"`
-	Username 	string 		`json:"username" binding:"required"`
-	County 		string      `json:"county" binding:"required"`
-	TagIDs 		[]uuid.UUID `json:"tag_ids"` // Optional array of tag UUIDs
+	Name     string      `json:"name" binding:"required"`
+	Username string      `json:"username" binding:"required"`
+	County   string      `json:"county" binding:"required"`
+	TagIDs   []uuid.UUID `json:"tag_ids"` // Optional array of tag UUIDs
 }
 
 // AuthenticateUserRequest represents the request body for user authentication
@@ -85,6 +85,18 @@ func GetUser(c *gin.Context) {
 		return
 	}
 
+	// Verify authenticated user matches requested user
+	authenticatedUserID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
+		return
+	}
+
+	if authenticatedUserID.(uuid.UUID) != userID {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Access denied"})
+		return
+	}
+
 	user, err := database.GetUserWithTags(userID)
 	if err != nil {
 		if err.Error() == "user not found" {
@@ -106,6 +118,18 @@ func UpdateUser(c *gin.Context) {
 	userID, err := uuid.Parse(userIDStr)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+
+	// Verify authenticated user matches requested user
+	authenticatedUserID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
+		return
+	}
+
+	if authenticatedUserID.(uuid.UUID) != userID {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Access denied"})
 		return
 	}
 
@@ -161,6 +185,18 @@ func DeleteUser(c *gin.Context) {
 	userID, err := uuid.Parse(userIDStr)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+
+	// Verify authenticated user matches requested user
+	authenticatedUserID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
+		return
+	}
+
+	if authenticatedUserID.(uuid.UUID) != userID {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Access denied"})
 		return
 	}
 
@@ -239,6 +275,18 @@ func ChangePassword(c *gin.Context) {
 	userID, err := uuid.Parse(userIDStr)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+
+	// Verify authenticated user matches requested user
+	authenticatedUserID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
+		return
+	}
+
+	if authenticatedUserID.(uuid.UUID) != userID {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Access denied"})
 		return
 	}
 
@@ -325,7 +373,7 @@ func RegisterUserRoutes(router *gin.Engine) {
 	// Public routes (no authentication required)
 	users := router.Group("/users")
 	{
-		users.POST("", CreateUser) // User registration is public
+		users.POST("", CreateUser)                               // User registration is public
 		users.POST("/check-username", CheckUsernameAvailability) // Check username availability
 	}
 

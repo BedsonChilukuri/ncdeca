@@ -128,6 +128,18 @@ func GetUserNotifications(c *gin.Context) {
 		return
 	}
 
+	// Verify authenticated user matches requested user
+	authenticatedUserID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
+		return
+	}
+
+	if authenticatedUserID.(uuid.UUID) != userID {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Access denied"})
+		return
+	}
+
 	notifications, err := database.GetNotificationsForUser(userID)
 	if err != nil {
 		if err.Error() == "failed to get user: user not found" {

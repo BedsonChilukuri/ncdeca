@@ -478,3 +478,43 @@ export async function updateCurrentUser(name: string, username: string, county: 
 		return null;
 	}
 }
+
+// Delete the current user's account
+export async function deleteCurrentUser(): Promise<boolean> {
+	try {
+		// Ensure valid authentication token
+		const accessToken = await ensureValidToken();
+		if (!accessToken) {
+			throw new Error("Not authenticated");
+		}
+
+		// Get user ID
+		const authData = await StorageService.getAuthData();
+		if (!authData?.userId) {
+			throw new Error("User ID not found");
+		}
+
+		// Send delete request
+		const deleteResponse = await fetch(API.default.baseUrl + "/users/" + authData.userId, {
+			method: "DELETE",
+			headers: {
+				"Authorization": `Bearer ${accessToken}`,
+				"Content-Type": "application/json"
+			}
+		});
+
+		if (!deleteResponse.ok) {
+			throw new Error("Failed to delete user account");
+		}
+
+		// Clear all local data after successful deletion
+		await StorageService.clearAuthData();
+		await StorageService.resetOnboarding();
+
+		return true;
+
+	} catch (error) {
+		console.error('Error deleting user account:', error);
+		return false;
+	}
+}
