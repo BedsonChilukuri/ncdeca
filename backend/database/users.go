@@ -162,6 +162,32 @@ func UpdateUser(userID uuid.UUID, username, name, county string) (*types.User, e
 	return &user, nil
 }
 
+// UpdateUserDeviceToken updates a user's device token and type for push notifications
+func UpdateUserDeviceToken(userID uuid.UUID, deviceToken, deviceType string) error {
+	db := GetConnection()
+
+	query := `
+		UPDATE users 
+		SET device_token = $2, device_type = $3
+		WHERE id = $1`
+
+	result, err := db.Exec(query, userID, deviceToken, deviceType)
+	if err != nil {
+		return fmt.Errorf("failed to update device token: %w", err)
+	}
+
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("failed to check affected rows: %w", err)
+	}
+
+	if rowsAffected == 0 {
+		return fmt.Errorf("user not found")
+	}
+
+	return nil
+}
+
 // DeleteUser deletes a user by ID (cascade will handle user_tags)
 func DeleteUser(userID uuid.UUID) error {
 	db := GetConnection()

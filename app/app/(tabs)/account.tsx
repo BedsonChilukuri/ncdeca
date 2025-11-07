@@ -85,7 +85,7 @@ export default function GradientBackground() {
                       Alert.alert(
                         "Error",
                         "Failed to delete account. Please try again later.",
-                        [{ text: "OK" }]
+                        [{ text: "OK" }],
                       );
                     }
                   },
@@ -148,7 +148,7 @@ export default function GradientBackground() {
             <TouchableOpacity
               className="flex-row items-center justify-between bg-white mt-5 px-4 py-3 rounded-2xl shadow-sm active:opacity-80"
               onPress={() => {
-                Linking.openURL("https://hiant.tech/deca/privacy")
+                Linking.openURL("https://hiant.tech/deca/privacy");
               }}
             >
               <Text className="text-stone-900 text-base font-medium">

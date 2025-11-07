@@ -18,7 +18,7 @@ export default function OnboardingNameScreen() {
       <Text className="text-3xl font-bold mb-2.5 text-center text-gray-800">
         Welcome! What&apos;s your name?
       </Text>
-      
+
       <TextInput
         style={{ fontSize: 16, lineHeight: 20 }}
         className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
@@ -51,7 +51,7 @@ export default function OnboardingNameScreen() {
       <TouchableOpacity
         className="p-2"
         onPress={() => {
-          Linking.openURL("https://hiant.tech/deca/privacy")
+          Linking.openURL("https://hiant.tech/deca/privacy");
         }}
       >
         <Text className="text-center text-base text-blue-500 underline">

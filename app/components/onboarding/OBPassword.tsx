@@ -102,109 +102,110 @@ export default function OnboardingPasswordScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       className="flex-1 bg-white"
     >
-    <View className="flex-1 p-5 justify-center bg-white">
-      <Text className="text-3xl font-bold mb-2.5 text-center text-gray-800">
-        Almost done!
-      </Text>
-      <Text className="text-base mb-5 text-center text-gray-600">
-        Create a username and password for your account
-      </Text>
-
-      <TextInput
-        style={{ fontSize: 16, lineHeight: 20 }}
-        className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
-        placeholder="Enter username (min 3 characters)"
-        value={username}
-        onChangeText={setUsername}
-        placeholderTextColor="#999"
-        textContentType="username"
-        autoComplete="username"
-      />
-
-      <TextInput
-        style={{ fontSize: 16, lineHeight: 20 }}
-        className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
-        placeholder="Enter password (min 8 characters)"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        placeholderTextColor="#999"
-        textContentType="newPassword" 
-        autoComplete="new-password"     
-      />
-
-      {/* Confirm password input */}
-      <TextInput
-        style={{ fontSize: 16, lineHeight: 20 }}
-        className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
-        placeholder="Confirm password"
-        value={confirmPassword}
-        onChangeText={setConfirmPassword}
-        secureTextEntry
-        placeholderTextColor="#999"
-        textContentType="newPassword" 
-        autoComplete="new-password"
-      />
-
-
-      {username.length > 0 && !isUsernameValid && (
-        <Text className="text-red-500 text-sm mb-2.5 text-center">
-          Username must be at least 3 characters
+      <View className="flex-1 p-5 justify-center bg-white">
+        <Text className="text-3xl font-bold mb-2.5 text-center text-gray-800">
+          Almost done!
         </Text>
-      )}
-
-      {isUsernameValid && isCheckingUsername && (
-        <Text className="text-blue-500 text-sm mb-2.5 text-center">
-          Checking username availability...
+        <Text className="text-base mb-5 text-center text-gray-600">
+          Create a username and password for your account
         </Text>
-      )}
 
-      {isUsernameValid &&
-        !isCheckingUsername &&
-        usernameAvailable === false && (
+        <TextInput
+          style={{ fontSize: 16, lineHeight: 20 }}
+          className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
+          placeholder="Enter username (min 3 characters)"
+          value={username}
+          onChangeText={setUsername}
+          placeholderTextColor="#999"
+          textContentType="username"
+          autoComplete="username"
+        />
+
+        <TextInput
+          style={{ fontSize: 16, lineHeight: 20 }}
+          className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
+          placeholder="Enter password (min 8 characters)"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          placeholderTextColor="#999"
+          textContentType="newPassword"
+          autoComplete="new-password"
+        />
+
+        {/* Confirm password input */}
+        <TextInput
+          style={{ fontSize: 16, lineHeight: 20 }}
+          className="border border-gray-300 p-4 mb-5 rounded-lg text-base bg-gray-50 text-black"
+          placeholder="Confirm password"
+          value={confirmPassword}
+          onChangeText={setConfirmPassword}
+          secureTextEntry
+          placeholderTextColor="#999"
+          textContentType="newPassword"
+          autoComplete="new-password"
+        />
+
+        {username.length > 0 && !isUsernameValid && (
           <Text className="text-red-500 text-sm mb-2.5 text-center">
-            Username is already taken
+            Username must be at least 3 characters
           </Text>
         )}
 
-      {password.length > 0 && !isPasswordValid && (
-        <Text className="text-red-500 text-sm mb-2.5 text-center">
-          Password must be at least 8 characters
-        </Text>
-      )}
-
-      {confirmPassword.length > 0 && !passwordsMatch && (
-        <Text className="text-red-500 text-sm mb-2.5 text-center">
-          Passwords don&apos;t match
-        </Text>
-      )}
-
-      {error && (
-        <Text className="text-red-500 text-sm mb-2.5 text-center">{error}</Text>
-      )}
-
-      <TouchableOpacity
-        className={`p-4 rounded-lg mb-2.5 ${!canProceed || isCreatingAccount ? "bg-gray-400" : "bg-blue-500"}`}
-        onPress={handleComplete}
-        disabled={!canProceed || isCreatingAccount}
-      >
-        {isCreatingAccount ? (
-          <ActivityIndicator color="white" />
-        ) : (
-          <Text className="text-white text-center text-base font-semibold">
-            Create Account
+        {isUsernameValid && isCheckingUsername && (
+          <Text className="text-blue-500 text-sm mb-2.5 text-center">
+            Checking username availability...
           </Text>
         )}
-      </TouchableOpacity>
 
-      <TouchableOpacity
-        className={`p-4 ${isCreatingAccount ? "opacity-50" : ""}`}
-        onPress={goToPreviousStep}
-        disabled={isCreatingAccount}
-      >
-        <Text className="text-center text-base text-blue-500">Back</Text>
-      </TouchableOpacity>
-    </View>
+        {isUsernameValid &&
+          !isCheckingUsername &&
+          usernameAvailable === false && (
+            <Text className="text-red-500 text-sm mb-2.5 text-center">
+              Username is already taken
+            </Text>
+          )}
+
+        {password.length > 0 && !isPasswordValid && (
+          <Text className="text-red-500 text-sm mb-2.5 text-center">
+            Password must be at least 8 characters
+          </Text>
+        )}
+
+        {confirmPassword.length > 0 && !passwordsMatch && (
+          <Text className="text-red-500 text-sm mb-2.5 text-center">
+            Passwords don&apos;t match
+          </Text>
+        )}
+
+        {error && (
+          <Text className="text-red-500 text-sm mb-2.5 text-center">
+            {error}
+          </Text>
+        )}
+
+        <TouchableOpacity
+          className={`p-4 rounded-lg mb-2.5 ${!canProceed || isCreatingAccount ? "bg-gray-400" : "bg-blue-500"}`}
+          onPress={handleComplete}
+          disabled={!canProceed || isCreatingAccount}
+        >
+          {isCreatingAccount ? (
+            <ActivityIndicator color="white" />
+          ) : (
+            <Text className="text-white text-center text-base font-semibold">
+              Create Account
+            </Text>
+          )}
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          className={`p-4 ${isCreatingAccount ? "opacity-50" : ""}`}
+          onPress={goToPreviousStep}
+          disabled={isCreatingAccount}
+        >
+          <Text className="text-center text-base text-blue-500">Back</Text>
+        </TouchableOpacity>
+      </View>
     </KeyboardAvoidingView>
   );
 }
