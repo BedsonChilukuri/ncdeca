@@ -129,7 +129,7 @@ export default function AccountInfo() {
 
         {isEditing ? (
           <View style={styles.editContainer}>
-            <Text style={styles.label}>Name</Text>
+            <Text style={styles.label}>Display Name</Text>
             <TextInput
               style={styles.textInput}
               value={editingName}
@@ -162,8 +162,10 @@ export default function AccountInfo() {
           </View>
         ) : (
           <View style={styles.infoContainer}>
-            <Text style={styles.lightText}>Account Name:</Text>
+            <Text style={styles.lightText}>Display Name:</Text>
             <NameBox name={user.name} />
+            <Text style={styles.lightText}>Username (Unique Login ID):</Text>
+            <NameBox name={user.username} />
             <View
               style={{ flexDirection: "row", justifyContent: "space-between" }}
             >
@@ -223,7 +225,7 @@ export default function AccountInfo() {
                       style={[
                         styles.countyOptionText,
                         editingCounty === county &&
-                          styles.selectedCountyOptionText,
+                        styles.selectedCountyOptionText,
                       ]}
                     >
                       {county}

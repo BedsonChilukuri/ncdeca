@@ -146,7 +146,8 @@ export async function createNotification(
   sender_name: string,
   tags: string[], // Array of tag IDs
   member_types: string[] = [], // Array of member types (optional)
-  districts: string[] = [] // Array of districts (optional)
+  districts: string[] = [], // Array of districts (optional)
+  regions: string[] = []
 ): Promise<NotificationWithTags | null> {
   try {
     // Ensure valid authentication token
@@ -168,7 +169,8 @@ export async function createNotification(
         sender_name: sender_name,
         tag_ids: tags,
         member_types: member_types,
-        districts: districts
+        districts: districts,
+        regions: regions,
       })
     });
 

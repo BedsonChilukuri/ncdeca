@@ -34,8 +34,17 @@ export default function NotificationPanel() {
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [selectedDistricts, setSelectedDistricts] = useState<string[]>([]);
+  const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
   const [selectedMemberTypes, setSelectedMemberTypes] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+
+  const regionDistrictMap: Record<string, string[]> = {
+    DixiePines: ["District 5", "District 7"],
+    Coastal: ["District 1", "District 2"],
+    Metrolina: ["District 8"],
+    Triad: ["District 3", "District 4", "District 6"],
+    BlueRidge: ["District 9", "District 10"],
+  };
 
   // Predefined member types based on backend constants
   const availableMemberTypes = [
@@ -51,6 +60,10 @@ export default function NotificationPanel() {
   const availableDistricts = [
     "District 1", "District 2", "District 3", "District 4", "District 5",
     "District 6", "District 7", "District 8", "District 9", "District 10",
+  ];
+
+  const availableRegions = [
+    "BlueRidge", "Coastal", "DixiePines", "Metrolina", "Triad"
   ];
 
   // Load user data and tags on mount
@@ -83,12 +96,61 @@ export default function NotificationPanel() {
   };
 
   const toggleDistrict = (district: string) => {
-    setSelectedDistricts((prev) =>
-      prev.includes(district)
-        ? prev.filter((d) => d !== district)
-        : [...prev, district],
-    );
+    setSelectedDistricts((prevDistricts) => {
+
+      const isSelected = prevDistricts.includes(district);
+
+
+      const newDistricts = isSelected
+        ? prevDistricts.filter((d) => d !== district)   // remove it
+        : [...prevDistricts, district];                 // add it
+
+
+      const newRegions = Object.entries(regionDistrictMap).reduce<string[]>(
+        (acc, [region, regionDistricts]) => {
+
+          const allSelected = regionDistricts.every((d) => newDistricts.includes(d));
+          if (allSelected) acc.push(region);
+          return acc;
+        },
+        []
+      );
+
+
+      setSelectedRegions(newRegions);
+
+
+      return newDistricts;
+    });
   };
+
+  const toggleRegion = (region: string) => {
+    const districtsForRegion = regionDistrictMap[region] || [];
+
+    setSelectedRegions((prevRegions) => {
+      const isSelected = prevRegions.includes(region);
+
+      if (isSelected) {
+
+        setSelectedDistricts((prevDistricts) =>
+          prevDistricts.filter((d) => !districtsForRegion.includes(d))
+        );
+
+        // Return a new region array without this region
+        return prevRegions.filter((r) => r !== region);
+      } else {
+        setSelectedDistricts((prevDistricts) => [
+          ...new Set([...prevDistricts, ...districtsForRegion]),
+        ]);
+
+
+        return [...prevRegions, region];
+      }
+    });
+  };
+
+
+
 
   const toggleMemberType = (memberType: string) => {
     setSelectedMemberTypes((prev) =>
@@ -292,6 +354,36 @@ export default function NotificationPanel() {
                   ]}
                 >
                   {district}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Regions Selection */}
+        <View style={styles.fieldContainer}>
+          <Text style={styles.fieldLabel}>Target Regions</Text>
+          <Text style={styles.fieldSubtext}>
+            Only show notifications to members in these regions
+          </Text>
+          <View style={styles.tagsContainer}>
+            {availableRegions.map((region) => (
+              <TouchableOpacity
+                key={region}
+                activeOpacity={1}
+                style={[
+                  styles.tagChip,
+                  selectedRegions.includes(region) && styles.tagChipSelected,
+                ]}
+                onPress={() => toggleRegion(region)}
+              >
+                <Text
+                  style={[
+                    styles.tagChipText,
+                    selectedRegions.includes(region) && styles.tagChipTextSelected,
+                  ]}
+                >
+                  {region}
                 </Text>
               </TouchableOpacity>
             ))}
