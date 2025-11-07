@@ -58,8 +58,16 @@ export default function NotificationPanel() {
 
   // Predefined districts - you can modify this list as needed
   const availableDistricts = [
-    "District 1", "District 2", "District 3", "District 4", "District 5",
-    "District 6", "District 7", "District 8", "District 9", "District 10",
+    "District 1",
+    "District 2",
+    "District 3",
+    "District 4",
+    "District 5",
+    "District 6",
+    "District 7",
+    "District 8",
+    "District 9",
+    "District 10",
   ];
 
   const availableRegions = [
@@ -161,7 +169,12 @@ export default function NotificationPanel() {
   };
 
   const handleCreateNotification = async () => {
-    if (!title.trim() || !detail.trim() || !description.trim() || !senderName.trim()) {
+    if (
+      !title.trim() ||
+      !detail.trim() ||
+      !description.trim() ||
+      !senderName.trim()
+    ) {
       Alert.alert("Error", "Please fill in all required fields");
       return;
     }
@@ -304,7 +317,8 @@ export default function NotificationPanel() {
         <View style={styles.fieldContainer}>
           <Text style={styles.fieldLabel}>Target Member Types</Text>
           <Text style={styles.fieldSubtext}>
-            Select member roles to target. If none selected, notification will be sent to all member types
+            Select member roles to target. If none selected, notification will
+            be sent to all member types
           </Text>
           <View style={styles.tagsContainer}>
             {availableMemberTypes.map((memberType) => (
@@ -313,14 +327,16 @@ export default function NotificationPanel() {
                 key={memberType.key}
                 style={[
                   styles.tagChip,
-                  selectedMemberTypes.includes(memberType.key) && styles.tagChipSelected,
+                  selectedMemberTypes.includes(memberType.key) &&
+                    styles.tagChipSelected,
                 ]}
                 onPress={() => toggleMemberType(memberType.key)}
               >
                 <Text
                   style={[
                     styles.tagChipText,
-                    selectedMemberTypes.includes(memberType.key) && styles.tagChipTextSelected,
+                    selectedMemberTypes.includes(memberType.key) &&
+                      styles.tagChipTextSelected,
                   ]}
                 >
                   {memberType.label}
@@ -343,14 +359,16 @@ export default function NotificationPanel() {
                 activeOpacity={1}
                 style={[
                   styles.tagChip,
-                  selectedDistricts.includes(district) && styles.tagChipSelected,
+                  selectedDistricts.includes(district) &&
+                    styles.tagChipSelected,
                 ]}
                 onPress={() => toggleDistrict(district)}
               >
                 <Text
                   style={[
                     styles.tagChipText,
-                    selectedDistricts.includes(district) && styles.tagChipTextSelected,
+                    selectedDistricts.includes(district) &&
+                      styles.tagChipTextSelected,
                   ]}
                 >
                   {district}

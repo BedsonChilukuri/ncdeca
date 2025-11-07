@@ -1,6 +1,6 @@
-import * as API from "@/api"
-import { ensureValidToken, Tag } from "@/api/user"
-import { StorageService } from "@/utils/storage"
+import * as API from "@/api";
+import { ensureValidToken, Tag } from "@/api/user";
+import { StorageService } from "@/utils/storage";
 
 export interface Notification {
   id: string;
@@ -35,13 +35,16 @@ export async function getUserNotifications(): Promise<NotificationWithTags[]> {
     }
 
     // Fetch notifications from server using the user-specific endpoint
-    const response = await fetch(API.default.baseUrl + "/users/" + authData.userId + "/notifications", {
-      method: "GET",
-      headers: {
-        "Authorization": `Bearer ${accessToken}`,
-        "Content-Type": "application/json"
-      }
-    });
+    const response = await fetch(
+      API.default.baseUrl + "/users/" + authData.userId + "/notifications",
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+      },
+    );
 
     if (!response.ok) {
       throw new Error("Failed to fetch notifications");
@@ -49,9 +52,8 @@ export async function getUserNotifications(): Promise<NotificationWithTags[]> {
 
     const data = await response.json();
     return data.notifications || [];
-
   } catch (error) {
-    console.error('Error fetching notifications:', error);
+    console.error("Error fetching notifications:", error);
     return [];
   }
 }
@@ -64,9 +66,9 @@ export async function getAllNotifications(): Promise<NotificationWithTags[]> {
     // Use a different endpoint that bypasses tag filtering
     const response = await fetch(`${API.default.baseUrl}/notifications`, {
       headers: {
-        "Authorization": `Bearer ${accessToken}`,
-        "Content-Type": "application/json"
-      }
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
     });
 
     if (!response.ok) {
@@ -88,8 +90,8 @@ export async function getNotificationTags(): Promise<string[]> {
     const response = await fetch(API.default.baseUrl + "/tags", {
       method: "GET",
       headers: {
-        "Content-Type": "application/json"
-      }
+        "Content-Type": "application/json",
+      },
     });
 
     if (!response.ok) {
@@ -100,16 +102,17 @@ export async function getNotificationTags(): Promise<string[]> {
     // Extract tag names from the tags array
     const tagNames = data.tags?.map((tag: any) => tag.name) || [];
     return tagNames;
-
   } catch (error) {
-    console.error('Error fetching notification tags:', error);
+    console.error("Error fetching notification tags:", error);
     // Return default tags as fallback
     return ["ICDC", "Advisor", "Officer"];
   }
 }
 
 // Get a specific notification by ID
-export async function getNotificationById(id: string): Promise<NotificationWithTags | null> {
+export async function getNotificationById(
+  id: string,
+): Promise<NotificationWithTags | null> {
   try {
     // Ensure valid authentication token
     const accessToken = await ensureValidToken();
@@ -120,9 +123,9 @@ export async function getNotificationById(id: string): Promise<NotificationWithT
     const response = await fetch(API.default.baseUrl + "/notifications/" + id, {
       method: "GET",
       headers: {
-        "Authorization": `Bearer ${accessToken}`,
-        "Content-Type": "application/json"
-      }
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
     });
 
     if (!response.ok) {
@@ -131,9 +134,8 @@ export async function getNotificationById(id: string): Promise<NotificationWithT
 
     const data = await response.json();
     return data;
-
   } catch (error) {
-    console.error('Error fetching notification by ID:', error);
+    console.error("Error fetching notification by ID:", error);
     return null;
   }
 }
@@ -159,8 +161,8 @@ export async function createNotification(
     const response = await fetch(API.default.baseUrl + "/notifications", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${accessToken}`,
-        "Content-Type": "application/json"
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
         title: title,
@@ -181,14 +183,17 @@ export async function createNotification(
 
     const data = await response.json();
     return data;
-
   } catch (error) {
-    console.error('Error creating notification:', error);
-    throw error instanceof Error ? error.message : "Failed to create notification";
+    console.error("Error creating notification:", error);
+    throw error instanceof Error
+      ? error.message
+      : "Failed to create notification";
   }
 }
 
-export async function deleteNotification(notificationId: string): Promise<boolean> {
+export async function deleteNotification(
+  notificationId: string,
+): Promise<boolean> {
   try {
     const accessToken = await ensureValidToken();
     if (!accessToken) {
@@ -196,22 +201,24 @@ export async function deleteNotification(notificationId: string): Promise<boolea
     }
 
     // Fix: Add the notificationId to the URL path
-    const response = await fetch(`${API.default.baseUrl}/notifications/${notificationId}`, {
-      method: "DELETE",
-      headers: {
-        "Authorization": `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
-      }
-    });
+    const response = await fetch(
+      `${API.default.baseUrl}/notifications/${notificationId}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+      },
+    );
 
     if (!response.ok) {
       throw new Error("Failed to delete notification");
     }
 
     return true;
-
   } catch (error) {
-    console.error('Error deleting notification:', error);
+    console.error("Error deleting notification:", error);
     return false;
   }
 }

@@ -126,48 +126,47 @@ export default function Notifications() {
   // Helper function to map database member types to readable names
   const getMemberTypeDisplayName = (memberType: string): string => {
     const memberTypeMap: { [key: string]: string } = {
-      'member': 'Member',
-      'president': 'Chapter President',
-      'candidate': 'Candidate',
-      'officer': 'Chapter Officer',
-      'school_advisor': 'School Advisor',
-      'state_advisor': 'State Advisor'
+      member: "Member",
+      president: "Chapter President",
+      candidate: "Candidate",
+      officer: "Chapter Officer",
+      school_advisor: "School Advisor",
+      state_advisor: "State Advisor",
     };
-    
+
     return memberTypeMap[memberType] || memberType;
   };
 
   // Helper function to add spoofed district tags for display
   const getDisplayTags = (notification: Notification) => {
     const displayTags = [...notification.tags];
-    
+
     // Add spoofed district tags if the notification has districts
     if (notification.districts && notification.districts.length > 0) {
-      notification.districts.forEach(district => {
+      notification.districts.forEach((district) => {
         displayTags.push({
           id: `district-${district}`,
           name: district,
           color: "0072ce", // Blue color for district tags
-          created_at: new Date().toISOString()
+          created_at: new Date().toISOString(),
         });
       });
     }
-    
+
     // Add pink tags for member types if the notification has member types
     if (notification.member_types && notification.member_types.length > 0) {
-      notification.member_types.forEach(memberType => {
+      notification.member_types.forEach((memberType) => {
         displayTags.push({
           id: `member-type-${memberType}`,
           name: getMemberTypeDisplayName(memberType),
           color: "ec4899", // Pink color for member type tags
-          created_at: new Date().toISOString()
+          created_at: new Date().toISOString(),
         });
       });
     }
-    
+
     return displayTags;
   };
-
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
@@ -176,7 +175,6 @@ export default function Notifications() {
       {/* Scrollable content */}
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <NahVal title="Notifications" />
-
 
         {/* Filters */}
         <View style={styles.filtersWrapper}>
@@ -298,7 +296,14 @@ export default function Notifications() {
                       ))}
                     </View>
 
-                    <Text style={{ fontSize: 14, color: "#444", marginTop: 10, marginLeft: 3 }}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#444",
+                        marginTop: 10,
+                        marginLeft: 3,
+                      }}
+                    >
                       {truncateDescription(notification.description)}
                     </Text>
                     <Text

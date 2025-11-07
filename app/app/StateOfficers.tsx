@@ -1,5 +1,11 @@
 import React from "react";
-import { View, StyleSheet, Text, ScrollView, TouchableOpacity } from "react-native";
+import {
+  View,
+  StyleSheet,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Spacer from "@/components/DECA UI/Spacer";
 import Toolbox from "@/components/DECA UI/HomePage/toolbox";
@@ -36,10 +42,8 @@ export default function StateOfficers() {
         contentContainerStyle={styles.scrollContent}
         style={{ flex: 1 }}
       >
-
         <NahVal title="State Officers" />
         <OfficerList />
-
       </ScrollView>
     </SafeAreaView>
   );

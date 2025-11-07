@@ -44,19 +44,19 @@ export default function NotificationDetail() {
   // Helper function to add spoofed district tags for display
   const getDisplayTags = (notification: Notification) => {
     const displayTags = [...notification.tags];
-    
+
     // Add spoofed district tags if the notification has districts
     if (notification.districts && notification.districts.length > 0) {
-      notification.districts.forEach(district => {
+      notification.districts.forEach((district) => {
         displayTags.push({
           id: `district-${district}`,
           name: district,
           color: "0072ce", // Blue color for district tags
-          created_at: new Date().toISOString()
+          created_at: new Date().toISOString(),
         });
       });
     }
-    
+
     return displayTags;
   };
 
@@ -211,6 +211,6 @@ export default function NotificationDetail() {
                         </TouchableOpacity>
                     </View> */}
       </ScrollView>
-    </SafeAreaView >
+    </SafeAreaView>
   );
 }

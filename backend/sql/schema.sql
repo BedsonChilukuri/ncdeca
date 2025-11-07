@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS users (
     county TEXT NOT NULL,
     member_type TEXT NOT NULL DEFAULT 'member' CHECK (member_type IN ('member', 'president', 'candidate', 'officer', 'school_advisor', 'state_advisor')),
     password_digest TEXT NOT NULL,
+    device_token TEXT,
+    device_type TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

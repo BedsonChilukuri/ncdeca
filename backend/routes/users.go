@@ -22,10 +22,12 @@ type CreateUserRequest struct {
 
 // UpdateUserRequest represents the request body for updating a user
 type UpdateUserRequest struct {
-	Name     string      `json:"name" binding:"required"`
-	Username string      `json:"username" binding:"required"`
-	County   string      `json:"county" binding:"required"`
-	TagIDs   []uuid.UUID `json:"tag_ids"` // Optional array of tag UUIDs
+	Name        string      `json:"name" binding:"required"`
+	Username    string      `json:"username" binding:"required"`
+	County      string      `json:"county" binding:"required"`
+	TagIDs      []uuid.UUID `json:"tag_ids"`      // Optional array of tag UUIDs
+	DeviceToken *string     `json:"device_token"` // Optional device token for push notifications
+	DeviceType  *string     `json:"device_type"`  // Optional device type (ios/android)
 }
 
 // AuthenticateUserRequest represents the request body for user authentication
@@ -165,6 +167,14 @@ func UpdateUser(c *gin.Context) {
 				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to add tags to user"})
 				return
 			}
+		}
+	}
+
+	// Handle device token update if provided
+	if req.DeviceToken != nil && req.DeviceType != nil {
+		if err := database.UpdateUserDeviceToken(userID, *req.DeviceToken, *req.DeviceType); err != nil {
+			fmt.Printf("Failed to update device token for user %s: %v\n", userID, err)
+			// Log error but don't fail the request
 		}
 	}
 
