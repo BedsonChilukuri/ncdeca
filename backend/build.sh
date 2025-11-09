@@ -12,8 +12,8 @@ if [ -z "$VERSION" ]; then
     exit 1
 else
     echo "Building ncdeca-backend:$VERSION"
-    docker build -t docker.prorickey.xyz/prorickey/ncdeca-backend:$VERSION .
-    docker push docker.prorickey.xyz/prorickey/ncdeca-backend:$VERSION
+    docker build -t docker.bedson.tech/tbedson/ncdeca-backend:$VERSION .
+    docker push docker.bedson.tech/tbedson/ncdeca-backend:$VERSION
 fi
 
 # Wait for user input before exiting

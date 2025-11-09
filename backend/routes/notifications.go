@@ -6,6 +6,7 @@ import (
 
 	"github.com/bedsonchilukuri/ncdeca/database"
 	"github.com/bedsonchilukuri/ncdeca/middleware"
+	"github.com/bedsonchilukuri/ncdeca/utils"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 )
@@ -76,6 +77,29 @@ func CreateNotification(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get created notification"})
 		return
 	}
+
+	// Send push notifications to eligible users in the background
+	go func() {
+		userIDs, err := database.GetUserIDsForNotification(notification.ID)
+		if err != nil {
+			log.Printf("Error getting user IDs for notification: %v", err)
+			return
+		}
+
+		if len(userIDs) == 0 {
+			log.Printf("No users to send notification %s to", notification.ID)
+			return
+		}
+
+		// Send APNs notification to each eligible user
+		utils.SendNotification(
+			notification.ID,
+			notification.Title,
+			notification.Description,
+			userIDs,
+			database.GetDeviceTokensByUserID,
+		)
+	}()
 
 	c.JSON(http.StatusCreated, fullNotification)
 }

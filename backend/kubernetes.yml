@@ -67,6 +67,21 @@ spec:
                 secretKeyRef:
                   name: backend-secret
                   key: SHORT_LIVED_KEY
+            - name: APN_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: apns-secret
+                  key: APN_KEY_ID
+            - name: APN_TEAM_ID
+              valueFrom:
+                secretKeyRef:
+                  name: apns-secret
+                  key: APN_TEAM_ID
+            - name: APN_P8_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: apns-secret
+                  key: APN_P8_KEY
           ports:
             - containerPort: 8080
 ---
@@ -208,5 +223,22 @@ type: Opaque
 data:
   REFRESH_KEY: Ythd8PNAWFYBAFVciE+yDsYMuXTdCOzsLmeNyGh1uPh0iWtcVOQdwQd8iDg3Q+77CbH4YqxkJnxuWOF0RsNb+g==
   SHORT_LIVED_KEY: kzunpi9XIENrh/t3Qh9wPmqzRDZK5UZJW/SlPU8UoptGs1zeIhJuyrPpRaQucjElRaDq7rnqg8cvjmJeq0o4Dw==
+---
+# APNs Secret - stores Apple Push Notification credentials
+apiVersion: v1
+kind: Secret
+metadata:
+  name: apns-secret
+  namespace: ncdeca
+  labels:
+    app: backend
+type: Opaque
+data:
+  # Base64 encoded values - replace these with your actual credentials
+  # To encode: echo -n "your-value" | base64
+  APN_KEY_ID: ZGF0YQo=
+  APN_TEAM_ID: ZGF0YQo=
+  APN_P8_KEY: ZGF0YQo=
+
 ---
 # End of postgresql

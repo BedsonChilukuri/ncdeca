@@ -398,3 +398,48 @@ func GetAllTagsWithUserInfo(userID uuid.UUID) ([]types.TagWithUserInfo, error) {
 
 	return tagsWithUserInfo, nil
 }
+
+// GetUserIDsForNotification retrieves all user IDs that should receive a specific notification
+// based on the notification's tags, member types, and districts
+func GetUserIDsForNotification(notificationID uuid.UUID) ([]string, error) {
+	db := GetConnection()
+
+	var userIDs []string
+
+	query := `
+		SELECT DISTINCT u.id::TEXT
+		FROM users u
+		WHERE 
+			-- Check if user matches member types
+			EXISTS (
+				SELECT 1 FROM notification_member_types nmt 
+				WHERE nmt.notification_id = $1 AND nmt.member_type = u.member_type
+			)
+			-- OR check if user has tags targeted by notification
+			OR EXISTS (
+				SELECT 1 FROM notification_tags nt
+				JOIN user_tags ut ON nt.tag_id = ut.tag_id
+				WHERE nt.notification_id = $1 AND ut.user_id = u.id
+			)
+			-- OR check if user's county is in targeted districts
+			OR EXISTS (
+				SELECT 1 FROM notification_districts nd
+				WHERE nd.notification_id = $1
+			)
+			-- OR notification targets everyone (no specific targeting)
+			OR (
+				NOT EXISTS (SELECT 1 FROM notification_member_types WHERE notification_id = $1)
+				AND NOT EXISTS (SELECT 1 FROM notification_tags WHERE notification_id = $1)
+				AND NOT EXISTS (SELECT 1 FROM notification_districts WHERE notification_id = $1)
+			)`
+
+	err := db.Select(&userIDs, query, notificationID)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return []string{}, nil // Return empty slice if no users found
+		}
+		return nil, fmt.Errorf("failed to get user IDs for notification: %w", err)
+	}
+
+	return userIDs, nil
+}

@@ -346,3 +346,61 @@ func FindUserByUsername(username string) (*types.User, error) {
 
 	return &user, nil
 }
+
+// GetDeviceTokensByUserID retrieves all device tokens for a specific user
+func GetDeviceTokensByUserID(userID string) ([]string, error) {
+	db := GetConnection()
+
+	var tokens []string
+	query := `SELECT device_token FROM users WHERE id = $1 AND device_token IS NOT NULL AND device_token != ''`
+
+	err := db.Select(&tokens, query, userID)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return []string{}, nil // Return empty slice if no tokens found
+		}
+		return nil, fmt.Errorf("failed to get device tokens: %w", err)
+	}
+
+	return tokens, nil
+}
+
+// GetAllAppleDeviceTokens retrieves all device tokens from all users
+func GetAllAppleDeviceTokens() ([]string, error) {
+	db := GetConnection()
+
+	var tokens []string
+	query := `SELECT device_token FROM users WHERE device_token IS NOT NULL AND device_token != ''`
+
+	err := db.Select(&tokens, query)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return []string{}, nil // Return empty slice if no tokens found
+		}
+		return nil, fmt.Errorf("failed to get device tokens: %w", err)
+	}
+
+	return tokens, nil
+}
+
+// SaveDeviceToken saves or updates a device token for a user
+func SaveDeviceToken(userID string, token string, deviceType string) error {
+	db := GetConnection()
+
+	query := `UPDATE users SET device_token = $2, device_type = $3 WHERE id = $1`
+	result, err := db.Exec(query, userID, token, deviceType)
+	if err != nil {
+		return fmt.Errorf("failed to save device token: %w", err)
+	}
+
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("failed to check affected rows: %w", err)
+	}
+
+	if rowsAffected == 0 {
+		return fmt.Errorf("user not found")
+	}
+
+	return nil
+}
