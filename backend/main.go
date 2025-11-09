@@ -11,7 +11,7 @@ import (
 	"github.com/joho/godotenv"
 )
 
-const version = "0.2.7"
+const version = "1.0.0"
 
 func main() {
 	log.Printf("Starting NC DECA backend on version: %s", version)

@@ -70,7 +70,7 @@ func CreateUser(c *gin.Context) {
 
 	user, err := database.CreateUser(req.Name, req.Username, req.County, req.Password)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user. Username may already be taken."})
 		return
 	}
 
