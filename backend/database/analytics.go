@@ -145,3 +145,19 @@ func RecordButtonInteraction(sessionID uuid.UUID, buttonName, pageName string) (
 
 	return &interaction, nil
 }
+
+// LogRequest logs an incoming request to the analytics_requests table
+func LogRequest(route string) error {
+	db := GetConnection()
+
+	query := `
+		INSERT INTO analytics_requests (route) 
+		VALUES ($1)`
+
+	_, err := db.Exec(query, route)
+	if err != nil {
+		return fmt.Errorf("failed to log request: %w", err)
+	}
+
+	return nil
+}

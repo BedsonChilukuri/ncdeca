@@ -5,13 +5,14 @@ import (
 	"os"
 
 	"github.com/bedsonchilukuri/ncdeca/database"
+	"github.com/bedsonchilukuri/ncdeca/middleware"
 	"github.com/bedsonchilukuri/ncdeca/routes"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 )
 
-const version = "1.0.0"
+const version = "1.0.1"
 
 func main() {
 	log.Printf("Starting NC DECA backend on version: %s", version)
@@ -33,6 +34,9 @@ func main() {
 	config.AllowAllOrigins = true
 	// config.AllowCredentials = true
 	router.Use(cors.New(config))
+
+	// Add analytics logging middleware to log all incoming requests
+	router.Use(middleware.LogRequestsMiddleware())
 
 	// Register routes
 	routes.RegisterUserRoutes(router)

@@ -99,6 +99,11 @@ CREATE TABLE IF NOT EXISTS analytics_button_interactions (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS analytics_requests (
+    route TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Indexes for analytics performance
 CREATE INDEX IF NOT EXISTS idx_analytics_page_views_session_id ON analytics_page_views(session_id);
 CREATE INDEX IF NOT EXISTS idx_analytics_page_views_page_name ON analytics_page_views(page_name);

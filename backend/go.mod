@@ -2,12 +2,12 @@ module github.com/bedsonchilukuri/ncdeca
 
 go 1.25.1
 
-require github.com/google/uuid v1.6.0
-
 require (
-	github.com/golang-jwt/jwt/v4 v4.4.1 // indirect
-	github.com/sideshow/apns2 v0.25.0 // indirect
+	github.com/google/uuid v1.6.0
+	github.com/sideshow/apns2 v0.25.0
 )
+
+require github.com/golang-jwt/jwt/v4 v4.4.1 // indirect
 
 require (
 	github.com/golang-jwt/jwt/v5 v5.3.0
