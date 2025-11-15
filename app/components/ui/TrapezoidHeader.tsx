@@ -7,7 +7,7 @@ const { width: screenWidth } = Dimensions.get("window");
 
 const NahVal = ({ title = "Header", height = 50 }) => {
   const [fontsLoaded] = useFonts({
-    Figtree: require("../assets/fonts/Figtree.ttf"),
+    Figtree: require("@/assets/fonts/Figtree.ttf"),
   });
 
   if (!fontsLoaded) {

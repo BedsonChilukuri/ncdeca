@@ -3,7 +3,7 @@ import { useFonts } from "expo-font";
 
 export default function CountyBox({ county }: { county: string }) {
   const [fontsLoaded] = useFonts({
-    Figtree: require("../../../assets/fonts/Figtree.ttf"),
+    Figtree: require("@/assets/fonts/Figtree.ttf"),
   });
 
   if (!fontsLoaded) {

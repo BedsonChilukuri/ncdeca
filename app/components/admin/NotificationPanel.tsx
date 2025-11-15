@@ -12,7 +12,7 @@ import {
 import { useFonts } from "expo-font";
 import { getCurrentUser, getAllAvailableTags } from "@/api/user";
 import { createNotification } from "@/api/notifications";
-import DeleteModal from "./deleteModal";
+import DeleteModal from "./DeleteModal";
 import { SafeAreaView } from "react-native-safe-area-context";
 interface Tag {
   id: string;
@@ -71,7 +71,11 @@ export default function NotificationPanel() {
   ];
 
   const availableRegions = [
-    "BlueRidge", "Coastal", "DixiePines", "Metrolina", "Triad"
+    "BlueRidge",
+    "Coastal",
+    "DixiePines",
+    "Metrolina",
+    "Triad",
   ];
 
   // Load user data and tags on mount
@@ -105,28 +109,24 @@ export default function NotificationPanel() {
 
   const toggleDistrict = (district: string) => {
     setSelectedDistricts((prevDistricts) => {
-
       const isSelected = prevDistricts.includes(district);
 
-
       const newDistricts = isSelected
-        ? prevDistricts.filter((d) => d !== district)   // remove it
-        : [...prevDistricts, district];                 // add it
-
+        ? prevDistricts.filter((d) => d !== district) // remove it
+        : [...prevDistricts, district]; // add it
 
       const newRegions = Object.entries(regionDistrictMap).reduce<string[]>(
         (acc, [region, regionDistricts]) => {
-
-          const allSelected = regionDistricts.every((d) => newDistricts.includes(d));
+          const allSelected = regionDistricts.every((d) =>
+            newDistricts.includes(d),
+          );
           if (allSelected) acc.push(region);
           return acc;
         },
-        []
+        [],
       );
 
-
       setSelectedRegions(newRegions);
-
 
       return newDistricts;
     });
@@ -139,9 +139,8 @@ export default function NotificationPanel() {
       const isSelected = prevRegions.includes(region);
 
       if (isSelected) {
-
         setSelectedDistricts((prevDistricts) =>
-          prevDistricts.filter((d) => !districtsForRegion.includes(d))
+          prevDistricts.filter((d) => !districtsForRegion.includes(d)),
         );
 
         // Return a new region array without this region
@@ -151,14 +150,10 @@ export default function NotificationPanel() {
           ...new Set([...prevDistricts, ...districtsForRegion]),
         ]);
 
-
         return [...prevRegions, region];
       }
     });
   };
-
-
-
 
   const toggleMemberType = (memberType: string) => {
     setSelectedMemberTypes((prev) =>
@@ -398,7 +393,8 @@ export default function NotificationPanel() {
                 <Text
                   style={[
                     styles.tagChipText,
-                    selectedRegions.includes(region) && styles.tagChipTextSelected,
+                    selectedRegions.includes(region) &&
+                      styles.tagChipTextSelected,
                   ]}
                 >
                   {region}

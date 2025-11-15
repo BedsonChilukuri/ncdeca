@@ -15,7 +15,7 @@ export default function Toolbox() {
   const nametagHeight = height * 0.075; // Adjust height as needed
 
   const [fontsLoaded] = useFonts({
-    Figtree: require("../../../assets/fonts/Figtree.ttf"),
+    Figtree: require("@/assets/fonts/Figtree.ttf"),
   });
 
   if (!fontsLoaded) {

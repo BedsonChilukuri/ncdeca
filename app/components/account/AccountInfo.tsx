@@ -12,14 +12,14 @@ import { useFonts } from "expo-font";
 import { useEffect, useState } from "react";
 import { getCurrentUser, updateCurrentUser, User } from "@/api/user";
 import { StorageService } from "@/utils/storage";
-import NameBox from "./name-box";
-import CountyBox from "./county-box";
-import TypeBox from "./type-box";
-import LocationBox from "./location-box";
-import InfoButtonCounty from "./infoCounty";
-import InfoButtonAccount from "./infoAccount";
+import NameBox from "./NameBox";
+import CountyBox from "./CountyBox";
+import TypeBox from "./TypeBox";
+import LocationBox from "./LocationBox";
+import InfoButtonCounty from "./InfoButtonCounty";
+import InfoButtonAccount from "./InfoButtonAccount";
 import { NC_COUNTIES } from "@/constants/Counties";
-import NameTag from "./nametag";
+import NameTag from "./Nametag";
 import { COUNTY_TO_DISTRICT_REGION } from "@/constants/DistrictRegionMap";
 
 export default function AccountInfo() {
@@ -225,7 +225,7 @@ export default function AccountInfo() {
                       style={[
                         styles.countyOptionText,
                         editingCounty === county &&
-                        styles.selectedCountyOptionText,
+                          styles.selectedCountyOptionText,
                       ]}
                     >
                       {county}

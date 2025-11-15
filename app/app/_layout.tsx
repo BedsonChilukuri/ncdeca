@@ -72,6 +72,7 @@ export default function RootLayout() {
       </View>
     );
   }
+  
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
       <Stack screenOptions={{ headerShown: false }}>

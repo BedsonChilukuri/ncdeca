@@ -10,7 +10,7 @@ export default function EditButton({
   height: number;
 }) {
   const [fontsLoaded] = useFonts({
-    Figtree: require("../../../assets/fonts/Figtree.ttf"),
+    Figtree: require("@/assets/fonts/Figtree.ttf"),
   });
 
   if (!fontsLoaded) {

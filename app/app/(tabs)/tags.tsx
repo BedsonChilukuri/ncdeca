@@ -3,7 +3,7 @@ import {
   updateUserTags,
   TagWithUserState,
 } from "@/api/user";
-import GeneralBackground from "@/components/GeneralBackground";
+import GeneralBackground from "@/components/ui/GeneralBackground";
 import * as React from "react";
 import { useEffect, useState, useMemo } from "react";
 import {
@@ -16,7 +16,7 @@ import {
   StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import NahVal from "@/components/TrapezoidHeader";
+import NahVal from "@/components/ui/TrapezoidHeader";
 
 export default function Tags() {
   const [searchQuery, setSearchQuery] = useState("");

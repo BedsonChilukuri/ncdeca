@@ -8,13 +8,13 @@ import {
   ScrollView,
   Linking,
 } from "react-native";
-import AccountInfo from "@/components/DECA UI/AccountPage/account-info"; // Adjust the import path as necessary
+import AccountInfo from "@/components/account/AccountInfo"; // Adjust the import path as necessary
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StorageService } from "@/utils/storage";
 import { useRouter } from "expo-router";
 import { IconSymbol } from "@/components/ui/IconSymbol";
-import GeneralBackground from "@/components/GeneralBackground";
-import NahVal from "@/components/TrapezoidHeader";
+import GeneralBackground from "@/components/ui/GeneralBackground";
+import NahVal from "@/components/ui/TrapezoidHeader";
 import { deleteCurrentUser } from "@/api/user";
 
 export default function GradientBackground() {

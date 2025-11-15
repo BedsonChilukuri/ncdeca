@@ -1,10 +1,10 @@
 import { Tag } from "@/api/user";
-import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as React from "react";
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import GeneralBackground from "@/components/GeneralBackground";
+import GeneralBackground from "@/components/ui/GeneralBackground";
+import { SelectableText } from "@/components/ui/SelectableText";
 
 // TypeScript type based on the Go server struct
 type Notification = {
@@ -145,9 +145,9 @@ export default function NotificationDetail() {
             <Text className="text-lg font-semibold text-black mb-2">
               Description
             </Text>
-            <Text className="text-base text-gray-700 leading-6 mb-4">
+            <SelectableText className="text-base text-gray-700 leading-6 mb-4">
               {notification.description}
-            </Text>
+            </SelectableText>
           </View>
 
           {/* Metadata */}

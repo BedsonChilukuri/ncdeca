@@ -1,17 +1,17 @@
 import React, { useEffect } from "react";
-import { View, StyleSheet, Text, ScrollView, Platform } from "react-native";
+import { View, StyleSheet, ScrollView, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Spacer from "@/components/DECA UI/Spacer";
-import Toolbox from "@/components/DECA UI/HomePage/toolbox";
-import BannerButton from "@/components/DECA UI/BannerButton";
-import WeeklySpotlightCard from "@/components/DECA UI/HomePage/spotlight";
-import QuickLinks from "@/components/DECA UI/HomePage/quick-links";
-import LinkGrid from "@/components/DECA UI/LinkGrid";
-import GeneralBackground from "@/components/GeneralBackground";
-import NahVal from "@/components/TrapezoidHeader";
+import Spacer from "@/components/ui/Spacer";
+import Toolbox from "@/components/home/Toolbox";
+import BannerButton from "@/components/home/BannerButton";
+import WeeklySpotlightCard from "@/components/home/Spotlight";
+import QuickLinks from "@/components/home/QuickLinks";
+import LinkGrid from "@/components/home/LinkGrid";
+import GeneralBackground from "@/components/ui/GeneralBackground";
+import NahVal from "@/components/ui/TrapezoidHeader";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
-import * as Device from 'expo-device';
+import * as Device from "expo-device";
 import { registerDeviceToken } from "@/api/user";
 
 async function promptPushNotifications() {

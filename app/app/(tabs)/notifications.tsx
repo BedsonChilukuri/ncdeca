@@ -1,7 +1,6 @@
 import { useRouter } from "expo-router";
 import * as React from "react";
 import {
-  Image,
   Text,
   TouchableOpacity,
   View,
@@ -16,8 +15,8 @@ import {
   getNotificationTags,
   NotificationWithTags,
 } from "@/api/notifications";
-import GeneralBackground from "@/components/GeneralBackground";
-import NahVal from "@/components/TrapezoidHeader";
+import GeneralBackground from "@/components/ui/GeneralBackground";
+import NahVal from "@/components/ui/TrapezoidHeader";
 
 type Notification = NotificationWithTags;
 

@@ -7,18 +7,10 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Spacer from "@/components/DECA UI/Spacer";
-import Toolbox from "@/components/DECA UI/HomePage/toolbox";
-import BannerButton from "@/components/DECA UI/BannerButton";
-import WeeklySpotlightCard from "@/components/DECA UI/HomePage/spotlight";
-import QuickLinks from "@/components/DECA UI/HomePage/quick-links";
-import LinkGrid from "@/components/DECA UI/LinkGrid";
-import GeneralBackground from "@/components/GeneralBackground";
-import SimpleTrapezoidHeader from "@/components/TrapezoidHeader";
-import NahVal from "@/components/TrapezoidHeader";
+import GeneralBackground from "@/components/ui/GeneralBackground";
+import NahVal from "@/components/ui/TrapezoidHeader";
 import { useRouter } from "expo-router";
-import OfficerBio from "@/components/OfficerBio";
-import OfficerList from "@/components/OfficerList";
+import OfficerList from "@/components/home/officers/OfficerList";
 
 export default function StateOfficers() {
   const router = useRouter();

@@ -1,11 +1,10 @@
 import React from "react";
 import { View, StyleSheet, Text } from "react-native";
 import { useFonts } from "expo-font";
-import { FontAwesome5 } from "@expo/vector-icons";
 
-export default function QuickLinks() {
+export default function NameTag({ name }: { name: string }) {
   const [fontsLoaded] = useFonts({
-    Figtree: require("../../../assets/fonts/Figtree.ttf"),
+    Figtree: require("@/assets/fonts/Figtree.ttf"),
   });
 
   if (!fontsLoaded) {
@@ -13,24 +12,15 @@ export default function QuickLinks() {
   }
 
   return (
-    <View
-      style={[styles.circle, { flexDirection: "row" }]}
-      className="h-20 w-[100%]"
-    >
-      <Text style={styles.nameText}>Quick Links</Text>
-      <FontAwesome5
-        name="arrow-down"
-        size={20}
-        color="#00000"
-        className="ml-3 mt-1"
-      />
+    <View style={[styles.circle]} className="w-[92%] h-16">
+      <Text style={styles.nameText}>{name}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   circle: {
-    borderRadius: 12,
+    borderRadius: 24,
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: "#FFFFFF",

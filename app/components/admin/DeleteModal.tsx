@@ -144,7 +144,7 @@ export default function DeleteModal({
                     <View style={[styles.card, { flex: 1 }]}>
                       <View style={{ flexDirection: "row", gap: 12 }}>
                         <Image
-                          source={require("../../../assets/images/deca-diamond.jpg")}
+                          source={require("@/assets/images/deca-diamond.jpg")}
                           style={{ width: 48, height: 48, borderRadius: 8 }}
                         />
                         <View style={{ flex: 1 }}>

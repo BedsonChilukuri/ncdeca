@@ -12,7 +12,7 @@ export default function NameBox({
   const boxHeight = width * 0.2;
 
   const [fontsLoaded] = useFonts({
-    Figtree: require("../../../assets/fonts/Figtree.ttf"),
+    Figtree: require("@/assets/fonts/Figtree.ttf"),
   });
 
   if (!fontsLoaded) return null;

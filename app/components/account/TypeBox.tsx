@@ -1,9 +1,9 @@
 import { Text, View, StyleSheet } from "react-native";
 import { useFonts } from "expo-font";
 
-export default function NameBox({ name }: { name: string }) {
+export default function TypeBox({ accountType }: { accountType: string }) {
   const [fontsLoaded] = useFonts({
-    Figtree: require("../../../assets/fonts/Figtree.ttf"),
+    Figtree: require("@/assets/fonts/Figtree.ttf"),
   });
 
   if (!fontsLoaded) {
@@ -12,7 +12,7 @@ export default function NameBox({ name }: { name: string }) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.name}>{name}</Text>
+      <Text style={styles.name}>{accountType}</Text>
     </View>
   );
 }
