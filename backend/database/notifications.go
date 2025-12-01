@@ -409,28 +409,51 @@ func GetUserIDsForNotification(notificationID uuid.UUID) ([]string, error) {
 	query := `
 		SELECT DISTINCT u.id::TEXT
 		FROM users u
-		WHERE 
-			-- Check if user matches member types
-			EXISTS (
-				SELECT 1 FROM notification_member_types nmt 
-				WHERE nmt.notification_id = $1 AND nmt.member_type = u.member_type
+		WHERE
+			-- MEMBER TYPES
+			(
+				NOT EXISTS (
+					SELECT 1 FROM notification_member_types nmt 
+					WHERE nmt.notification_id = $1
+				)
+				OR EXISTS (
+					SELECT 1 
+					FROM notification_member_types nmt 
+					WHERE nmt.notification_id = $1
+					AND nmt.member_type = u.member_type
+				)
 			)
-			-- OR check if user has tags targeted by notification
-			OR EXISTS (
-				SELECT 1 FROM notification_tags nt
-				JOIN user_tags ut ON nt.tag_id = ut.tag_id
-				WHERE nt.notification_id = $1 AND ut.user_id = u.id
+
+			AND
+
+			-- TAGS
+			(
+				NOT EXISTS (
+					SELECT 1 FROM notification_tags nt
+					WHERE nt.notification_id = $1
+				)
+				OR EXISTS (
+					SELECT 1
+					FROM notification_tags nt
+					JOIN user_tags ut 
+					ON nt.tag_id = ut.tag_id
+					WHERE nt.notification_id = $1
+					AND ut.user_id = u.id
+				)
 			)
-			-- OR check if user's county is in targeted districts
-			OR EXISTS (
-				SELECT 1 FROM notification_districts nd
-				WHERE nd.notification_id = $1
-			)
-			-- OR notification targets everyone (no specific targeting)
-			OR (
-				NOT EXISTS (SELECT 1 FROM notification_member_types WHERE notification_id = $1)
-				AND NOT EXISTS (SELECT 1 FROM notification_tags WHERE notification_id = $1)
-				AND NOT EXISTS (SELECT 1 FROM notification_districts WHERE notification_id = $1)
+
+			AND
+
+			-- DISTRICTS
+			(
+				NOT EXISTS (SELECT 1 FROM notification_districts WHERE notification_id = $1)
+				OR EXISTS (
+					SELECT 1
+					FROM notification_districts nd
+					JOIN district_counties dc ON dc.district = nd.district
+					WHERE nd.notification_id = $1
+					AND dc.county = u.county
+				)
 			)`
 
 	err := db.Select(&userIDs, query, notificationID)
