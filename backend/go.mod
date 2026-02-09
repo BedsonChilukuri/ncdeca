@@ -15,15 +15,9 @@ require (
 	github.com/quic-go/qpack v0.5.1 // indirect
 	github.com/quic-go/quic-go v0.56.0 // indirect
 	go.uber.org/mock v0.6.0 // indirect
-	golang.org/x/mod v0.30.0 // indirect
-	golang.org/x/sync v0.18.0 // indirect
-	golang.org/x/tools v0.39.0 // indirect
 )
 
-require (
-	github.com/golang-jwt/jwt/v5 v5.3.0
-	github.com/kr/text v0.2.0 // indirect
-)
+require github.com/golang-jwt/jwt/v5 v5.3.1
 
 require (
 	github.com/bytedance/sonic v1.14.2 // indirect
@@ -54,5 +48,4 @@ require (
 	golang.org/x/sys v0.38.0 // indirect
 	golang.org/x/text v0.31.0 // indirect
 	google.golang.org/protobuf v1.36.10 // indirect
-	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
